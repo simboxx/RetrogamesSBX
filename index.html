@@ -809,7 +809,6 @@
         showToast("VINCULADO COMO P2");
       } else if (msg.type === "PLAYER_INPUT" && msg.roomId === state.multiplayer.roomId) {
         if (!state.multiplayer.active) return;
-        // P1 recibe los botones de P2 como Mando 2; P2 recibe los eventos de P1 para reflejarlos en su pantalla
         if (state.multiplayer.role === "P1" && msg.player === "P2") {
           dispatchLocalKey(msg.key, msg.pressed, "P2");
           sendNetMessage({
@@ -2388,7 +2387,7 @@
     }
 
     function mapToEjsCore(category, useFallback = false) {
-      if (category === "arcade") return useFallback ? "mame2003_plus" : "fbneo";
+      if (category === "arcade") return "fbneo";
       if (category === "snes") return useFallback ? "bsnes" : "snes9x";
       if (category === "nes") return useFallback ? "nestopia" : "fceumm";
       if (category === "gba") return useFallback ? "vba_next" : "mgba";
@@ -2544,7 +2543,7 @@
 
     function retryCurrentRom() {
       if (state.currentRom) {
-        startRealEmulator(state.currentRom, true);
+        startRealEmulator(state.currentRom, false);
       } else {
         backFromEmulatorToStation();
       }
@@ -2603,18 +2602,18 @@
       emuErrorWatchdog = setTimeout(() => {
         const text = holder.innerText || "";
         if (/error downloading|failed to fetch|wasm|bios/i.test(text) || !holder.querySelector("canvas")) {
-          if (!useFallbackCore) {
+          if (rom.core !== "arcade" && !useFallbackCore) {
             startRealEmulator(rom, true);
           } else {
             setGameFullscreenView(false);
             overlay.classList.remove("hidden");
             document.getElementById("emu-status-msg").textContent =
               rom.core === "arcade"
-                ? "No se pudo arrancar la ROM arcade. Verifica que el .zip coincida con FBNeo/MAME y que neogeo.zip esté cargado si es Neo Geo."
+                ? "No se pudo arrancar la ROM arcade con FBNeo. Verifica que el .zip coincida con FBNeo y que neogeo.zip esté cargado si es Neo Geo."
                 : "No se pudo descargar el núcleo desde el CDN. Reintenta o vuelve a la lista.";
           }
         }
-      }, 9500);
+      }, 25000);
 
       const script = document.createElement("script");
       script.id = "ejs-loader-script";
