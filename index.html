@@ -167,7 +167,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    #station-rom-list, #neogeo-rooms-list {
+    #station-rom-list {
       touch-action: pan-y;
     }
   </style>
@@ -391,101 +391,6 @@
         </button>
       </div>
 
-      <!-- Modal exclusivo NEO GEO: Partida privada o Partida multijugador -->
-      <div id="neogeo-mode-modal" class="hidden absolute inset-0 bg-[#070d19] z-40 flex flex-col justify-between p-2">
-        <div class="flex items-center justify-between border-b border-cyan-500/40 pb-1">
-          <span class="pixel-font text-[6px] text-cyan-300">NEO GEO • MODO</span>
-          <button type="button" onclick="closeNeogeoModals()" class="pixel-font text-[6.5px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-300">✕</button>
-        </div>
-
-        <div class="text-center my-0.5">
-          <div id="neogeo-selected-rom-name" class="text-[9.5px] font-extrabold text-white truncate">ROM</div>
-        </div>
-
-        <div class="flex flex-col gap-1.5 my-auto">
-          <button type="button" onclick="startPrivateNeogeo()"
-            class="w-full py-1.5 px-2 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-500 text-left">
-            <div class="pixel-font text-[6.5px] text-white">▶ PARTIDA PRIVADA</div>
-            <div class="text-[8px] text-zinc-300">Solo en este equipo</div>
-          </button>
-
-          <button type="button" onclick="openNeogeoLobbyModal()"
-            class="w-full py-1.5 px-2 rounded bg-cyan-950 hover:bg-cyan-900 border border-cyan-400 text-left">
-            <div class="pixel-font text-[6.5px] text-cyan-300">⚡ PARTIDA MULTIJUGADOR</div>
-            <div class="text-[8px] text-cyan-100/85">Crear sala o unirte como P2</div>
-          </button>
-        </div>
-
-        <button type="button" onclick="closeNeogeoModals()" class="w-full py-1 bg-zinc-800 rounded pixel-font text-[6px] text-zinc-300">
-          CANCELAR
-        </button>
-      </div>
-
-      <!-- Submenú Multijugador NEO GEO: Fondo sólido opaco para ver claramente la sala -->
-      <div id="neogeo-lobby-modal" class="hidden absolute inset-0 bg-[#070d19] z-40 flex flex-col justify-between p-1.5">
-        <div class="flex items-center justify-between border-b border-cyan-500/40 pb-1 gap-1 shrink-0">
-          <button type="button" onclick="backToNeogeoModeModal()" class="pixel-font text-[5.5px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-200">
-            ◀ MODO
-          </button>
-          <span class="pixel-font text-[5.5px] text-cyan-300 truncate">LOBBY NEO GEO</span>
-          <button type="button" onclick="refreshNeogeoRooms()" class="pixel-font text-[5.5px] bg-sky-900 px-1.5 py-0.5 rounded text-sky-200">
-            ↻ RED
-          </button>
-        </div>
-
-        <!-- Crear / Renombrar sala con PIN opcional -->
-        <div class="bg-zinc-900 border border-cyan-500/35 rounded p-1 mt-1 shrink-0">
-          <div class="flex items-center gap-1">
-            <input id="neogeo-room-name-input" type="text" maxlength="24" placeholder="Nombre sala..."
-              class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-cyan-400 rounded px-1.5 py-0.5 text-[9px] text-white focus:outline-none min-w-0" />
-            <input id="neogeo-room-pin-input" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*"
-              oninput="sanitizePinInput(this)" placeholder="PIN"
-              class="w-12 bg-zinc-950 border border-zinc-700 focus:border-amber-400 rounded px-1 py-0.5 text-center text-[9px] text-amber-200 placeholder-zinc-500 focus:outline-none tracking-widest" />
-            <button type="button" onclick="hostNeogeoMultiplayerRoom()"
-              class="px-1.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 pixel-font text-[5.5px] text-white shrink-0">
-              CREAR
-            </button>
-          </div>
-        </div>
-
-        <!-- Lista de partidas activas -->
-        <div class="flex-1 flex flex-col min-h-[76px] mt-1">
-          <div class="pixel-font text-[5.5px] text-cyan-300 mb-0.5 flex items-center justify-between shrink-0">
-            <span>PARTIDAS EN LÍNEA</span>
-            <span id="neogeo-rooms-count" class="text-amber-300">0</span>
-          </div>
-          <div id="neogeo-rooms-list" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1 pr-0.5"></div>
-        </div>
-
-        <div id="neogeo-net-status" class="text-[7.5px] text-cyan-200/90 truncate pt-0.5 border-t border-white/10 shrink-0">
-          Conectando al servidor...
-        </div>
-      </div>
-
-      <!-- Modal para ingresar PIN de 4 dígitos al unirse como P2 -->
-      <div id="neogeo-pin-modal" class="hidden absolute inset-0 bg-[#070d19] z-50 flex items-center justify-center p-2.5">
-        <div class="w-full max-w-[240px] bg-zinc-900 border-2 border-amber-400 rounded-lg p-2.5 text-center text-zinc-100">
-          <div class="pixel-font text-[7px] text-amber-300 mb-1">🔒 PIN DE 4 DÍGITOS</div>
-          <p id="neogeo-pin-room-label" class="text-[9px] font-bold text-white truncate mb-1.5"></p>
-          <input id="neogeo-join-pin-input" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*"
-            oninput="sanitizePinInput(this)" placeholder="0000"
-            class="w-full bg-zinc-950 border border-amber-400/60 rounded px-2 py-1 text-center pixel-font text-[9.5px] text-amber-200 tracking-[0.35em] focus:outline-none mb-1.5" />
-          <div id="neogeo-pin-error" class="hidden text-[8px] text-rose-400 font-bold mb-1.5">
-            PIN incorrecto. Verifica los 4 dígitos.
-          </div>
-          <div class="flex items-center justify-center gap-1.5">
-            <button type="button" onclick="submitJoinPin()"
-              class="flex-1 py-1 rounded bg-emerald-600 hover:bg-emerald-500 pixel-font text-[6px] text-white">
-              ENTRAR
-            </button>
-            <button type="button" onclick="closeJoinPinModal()"
-              class="flex-1 py-1 rounded bg-zinc-700 hover:bg-zinc-600 pixel-font text-[6px] text-zinc-200">
-              CANCELAR
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div id="zip-progress-overlay" class="hidden absolute inset-0 bg-[#0b1120] z-40 flex flex-col items-center justify-center p-4 text-center">
         <div class="pixel-font text-[8px] text-emerald-400 mb-2">DESCOMPRIMIENDO ARCHIVO</div>
         <div id="zip-progress-file" class="text-[10px] text-zinc-300 font-semibold truncate w-full max-w-[230px] mb-2">
@@ -552,15 +457,11 @@
       <canvas id="snake-canvas" class="w-full h-full block"></canvas>
     </div>
 
-    <!-- 6. EMULADOR DE CARTUCHOS EXTERNOS (P1 Y P2 CADA QUIEN CON SU PANTALLA) -->
+    <!-- 6. EMULADOR DE CARTUCHOS EXTERNOS -->
     <div id="screen-emu" class="hidden w-full h-full bg-black relative flex flex-col items-center justify-center">
       <button onclick="requestExitGame()" class="fixed top-2 left-2 z-[95] pixel-font text-[7px] bg-zinc-900/90 hover:bg-zinc-800 text-white px-2 py-1 rounded border border-white/25">
         ◀ LISTA
       </button>
-
-      <div id="multi-badge" class="hidden fixed top-2 right-2 z-[95] pixel-font text-[6.5px] bg-cyan-950/95 text-cyan-300 px-2 py-1 rounded border border-cyan-400/50 max-w-[190px] truncate">
-        P1 • SALA
-      </div>
 
       <div id="emu-holder" class="w-full h-full"></div>
 
@@ -607,23 +508,6 @@
     const EJS_CDN_BASE = "https://cdn.emulatorjs.org/stable/data/";
     const STATION_SYSTEMS = ["gb", "gbc", "gba", "nes", "snes", "arcade"];
 
-    /* ==================== MULTIJUGADOR NEO GEO (P1 Y P2 CON SU PROPIA PANTALLA) ==================== */
-    const NEOGEO_SIGNALING_WS_URL = "wss://simboxx-bridge.onrender.com";
-
-    const NEOGEO_BIOS_BASES = new Set([
-      "neogeo", "neogeodx", "neogeo_bios", "uni-bios", "unibios"
-    ]);
-
-    const KNOWN_NEOGEO_ROMS = new Set([
-      "mslug", "mslug2", "mslug3", "mslug4", "mslug5", "mslugx",
-      "kof94", "kof95", "kof96", "kof97", "kof98", "kof99", "kof2000", "kof2001", "kof2002", "kof2003",
-      "fatfury1", "fatfury2", "fatfury3", "fatfursp", "garou", "rbff1", "rbff2", "rbffspec",
-      "samsho", "samsho2", "samsho3", "samsho4", "samsho5", "samsh5sp",
-      "aof", "aof2", "aof3", "viewpoint", "pulstar", "blazingstar", "shocktro", "shocktr2",
-      "twinspri", "wh1", "wh2", "wh2j", "whp", "kabukikl", "ssideki", "ssideki2", "ssideki3", "ssideki4",
-      "turfmast", "neoturf", "zupapa", "magician", "spinmast", "wakuwaku7", "breakers", "breakrev"
-    ]);
-
     const state = {
       powered: false,
       booting: false,
@@ -640,91 +524,10 @@
       loadedRoms: [],
       neogeoBiosBuffer: null,
       currentRom: null,
-      pressedKeys: new Set(),
-      pendingNeoGeoRom: null,
-      pendingJoinRoom: null,
-      multiplayer: {
-        active: false,
-        role: null, // "P1" | "P2"
-        roomId: null,
-        roomName: "Sala Neo Geo",
-        roomPin: "",
-        peerConnected: false
-      }
+      pressedKeys: new Set()
     };
 
-    const peerId = "sbx_" + Math.random().toString(36).slice(2, 8);
-    const activeRoomsMap = new Map();
-    let bcChannel = null;
-    let wsSocket = null;
-    let roomAnnounceTimer = null;
-
-    function sanitizePinInput(inputEl) {
-      if (!inputEl) return;
-      inputEl.value = String(inputEl.value || "").replace(/\D/g, "").slice(0, 4);
-    }
-
-    function isNeoGeoRom(rom) {
-      if (!rom || rom.core !== "arcade") return false;
-      const base = String(rom.name || "").replace(/\.zip$/i, "").toLowerCase().trim();
-      if (!base || NEOGEO_BIOS_BASES.has(base)) return false;
-      return KNOWN_NEOGEO_ROMS.has(base) || /^(mslug|kof|fatfury|samsho|aof|ssideki|neogeo|turfmast)/.test(base);
-    }
-
-    function initMultiplayerChannel() {
-      if ("BroadcastChannel" in window && !bcChannel) {
-        bcChannel = new BroadcastChannel("simboxx_neogeo_net_v1");
-        bcChannel.onmessage = (ev) => handleNetMessage(ev.data);
-      }
-
-      if (NEOGEO_SIGNALING_WS_URL && (!wsSocket || wsSocket.readyState === WebSocket.CLOSED)) {
-        setNetStatus("Conectando al servidor...");
-        try {
-          wsSocket = new WebSocket(NEOGEO_SIGNALING_WS_URL);
-          wsSocket.onopen = () => {
-            setNetStatus("Servidor listo • Buscando salas...");
-            wsSocket.send(JSON.stringify({ type: "REQUEST_ROOMS", senderId: peerId }));
-          };
-          wsSocket.onmessage = (ev) => {
-            try {
-              handleNetMessage(JSON.parse(ev.data));
-            } catch (_) {}
-          };
-          wsSocket.onerror = () => {
-            setNetStatus("Reintentando enlace con el servidor...");
-          };
-          wsSocket.onclose = () => {
-            wsSocket = null;
-          };
-        } catch (_) {
-          setNetStatus("Enlace local activo");
-        }
-      } else if (wsSocket && wsSocket.readyState === WebSocket.OPEN) {
-        setNetStatus("Servidor listo • Sala sincronizada");
-      }
-
-      if (bcChannel) {
-        bcChannel.postMessage({ type: "REQUEST_ROOMS", senderId: peerId });
-      }
-    }
-
-    function sendNetMessage(payload) {
-      initMultiplayerChannel();
-      const msg = { ...payload, senderId: peerId, ts: Date.now() };
-      if (bcChannel) {
-        try { bcChannel.postMessage(msg); } catch (_) {}
-      }
-      if (wsSocket && wsSocket.readyState === WebSocket.OPEN) {
-        try { wsSocket.send(JSON.stringify(msg)); } catch (_) {}
-      }
-    }
-
-    function setNetStatus(text) {
-      const el = document.getElementById("neogeo-net-status");
-      if (el) el.textContent = text;
-    }
-
-    function dispatchLocalKey(key, pressed, slot = "P1") {
+    function dispatchLocalKey(key, pressed) {
       const mapP1 = {
         UP: "ArrowUp",
         DOWN: "ArrowDown",
@@ -735,353 +538,14 @@
         START: "Enter",
         SELECT: "Shift"
       };
-      const mapP2 = {
-        UP: "r",
-        DOWN: "f",
-        LEFT: "d",
-        RIGHT: "g",
-        A: "u",
-        B: "i",
-        START: "2",
-        SELECT: "6"
-      };
-      const k = (slot === "P2" ? mapP2[key] : mapP1[key]) || mapP1[key];
+      const k = mapP1[key];
       if (!k) return;
       window.dispatchEvent(new KeyboardEvent(pressed ? "keydown" : "keyup", { key: k }));
     }
 
-    function handleNetMessage(msg) {
-      if (!msg || !msg.type || msg.senderId === peerId) return;
-
-      if (msg.type === "ROOM_ANNOUNCE" && msg.room) {
-        activeRoomsMap.set(msg.room.roomId, { ...msg.room, lastSeen: Date.now() });
-        if (!document.getElementById("neogeo-lobby-modal").classList.contains("hidden")) {
-          renderNeogeoRoomsList();
-        }
-      } else if (msg.type === "ROOM_CLOSE" && msg.roomId) {
-        activeRoomsMap.delete(msg.roomId);
-        if (!document.getElementById("neogeo-lobby-modal").classList.contains("hidden")) {
-          renderNeogeoRoomsList();
-        }
-      } else if (msg.type === "REQUEST_ROOMS") {
-        if (state.multiplayer.active && state.multiplayer.role === "P1" && state.currentRom) {
-          announceCurrentRoom();
-        }
-      } else if (msg.type === "JOIN_REQUEST" && msg.roomId === state.multiplayer.roomId) {
-        if (state.multiplayer.active && state.multiplayer.role === "P1") {
-          const requiredPin = String(state.multiplayer.roomPin || "");
-          const providedPin = String(msg.pin || "");
-          if (requiredPin && requiredPin !== providedPin) {
-            sendNetMessage({
-              type: "JOIN_DENIED",
-              roomId: msg.roomId,
-              targetId: msg.senderId,
-              reason: "PIN_INVALID"
-            });
-            showToast("INTENTO DE P2 CON PIN MAL");
-            return;
-          }
-
-          state.multiplayer.peerConnected = true;
-          updateMultiBadge();
-          showToast("JUGADOR 2 VINCULADO");
-          sendNetMessage({
-            type: "JOIN_ACCEPTED",
-            roomId: msg.roomId,
-            targetId: msg.senderId,
-            romId: state.currentRom ? state.currentRom.id : null,
-            romName: state.currentRom ? state.currentRom.name : null,
-            roomName: state.multiplayer.roomName
-          });
-        }
-      } else if (msg.type === "JOIN_DENIED" && msg.targetId === peerId) {
-        resetMultiplayerState();
-        backFromEmulatorToStation();
-        showToast("PIN DE 4 DÍGITOS INCORRECTO");
-        setNetStatus("Acceso denegado: PIN incorrecto.");
-      } else if (msg.type === "JOIN_ACCEPTED" && msg.targetId === peerId) {
-        state.multiplayer.active = true;
-        state.multiplayer.role = "P2";
-        state.multiplayer.roomId = msg.roomId;
-        state.multiplayer.roomName = msg.roomName || state.multiplayer.roomName;
-        state.multiplayer.peerConnected = true;
-        updateMultiBadge();
-        showToast("VINCULADO COMO P2");
-      } else if (msg.type === "PLAYER_INPUT" && msg.roomId === state.multiplayer.roomId) {
-        if (!state.multiplayer.active) return;
-        if (state.multiplayer.role === "P1" && msg.player === "P2") {
-          dispatchLocalKey(msg.key, msg.pressed, "P2");
-          sendNetMessage({
-            type: "PLAYER_INPUT",
-            roomId: msg.roomId,
-            player: "P2",
-            key: msg.key,
-            pressed: msg.pressed
-          });
-        } else if (state.multiplayer.role === "P2" && msg.player === "P1") {
-          dispatchLocalKey(msg.key, msg.pressed, "P1");
-        }
-      }
-    }
-
-    function announceCurrentRoom() {
-      if (!state.multiplayer.active || state.multiplayer.role !== "P1" || !state.currentRom) return;
-      sendNetMessage({
-        type: "ROOM_ANNOUNCE",
-        room: {
-          roomId: state.multiplayer.roomId,
-          roomName: state.multiplayer.roomName,
-          hasPin: Boolean(state.multiplayer.roomPin),
-          romId: state.currentRom.id,
-          romName: state.currentRom.name,
-          hostId: peerId
-        }
-      });
-    }
-
-    function startRoomAnnounceLoop() {
-      stopRoomAnnounceLoop();
-      announceCurrentRoom();
-      roomAnnounceTimer = setInterval(() => {
-        if (!state.multiplayer.active || state.multiplayer.role !== "P1") {
-          stopRoomAnnounceLoop();
-          return;
-        }
-        announceCurrentRoom();
-      }, 2000);
-    }
-
-    function stopRoomAnnounceLoop() {
-      if (roomAnnounceTimer) {
-        clearInterval(roomAnnounceTimer);
-        roomAnnounceTimer = null;
-      }
-      if (state.multiplayer.roomId && state.multiplayer.role === "P1") {
-        sendNetMessage({ type: "ROOM_CLOSE", roomId: state.multiplayer.roomId });
-      }
-    }
-
-    function resetMultiplayerState() {
-      stopRoomAnnounceLoop();
-      state.multiplayer.active = false;
-      state.multiplayer.role = null;
-      state.multiplayer.roomId = null;
-      state.multiplayer.roomPin = "";
-      state.multiplayer.peerConnected = false;
-      updateMultiBadge();
-    }
-
-    function updateMultiBadge() {
-      const badge = document.getElementById("multi-badge");
-      if (!badge) return;
-      if (state.multiplayer.active && state.multiplayer.role) {
-        const connMark = state.multiplayer.peerConnected ? "●" : "○";
-        badge.textContent = `${state.multiplayer.role} ${connMark} ${state.multiplayer.roomName}`;
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
-    }
-
     function handleRomSelection(rom) {
       if (!rom) return;
-      if (isNeoGeoRom(rom)) {
-        state.pendingNeoGeoRom = rom;
-        document.getElementById("neogeo-selected-rom-name").textContent = rom.name;
-        document.getElementById("neogeo-lobby-modal").classList.add("hidden");
-        document.getElementById("neogeo-pin-modal").classList.add("hidden");
-        document.getElementById("neogeo-mode-modal").classList.remove("hidden");
-        playBlip();
-        return;
-      }
-      resetMultiplayerState();
       startRealEmulator(rom);
-    }
-
-    function closeNeogeoModals() {
-      state.pendingNeoGeoRom = null;
-      state.pendingJoinRoom = null;
-      document.getElementById("neogeo-mode-modal").classList.add("hidden");
-      document.getElementById("neogeo-lobby-modal").classList.add("hidden");
-      document.getElementById("neogeo-pin-modal").classList.add("hidden");
-    }
-
-    function backToNeogeoModeModal() {
-      document.getElementById("neogeo-lobby-modal").classList.add("hidden");
-      document.getElementById("neogeo-pin-modal").classList.add("hidden");
-      document.getElementById("neogeo-mode-modal").classList.remove("hidden");
-      playBlip();
-    }
-
-    function startPrivateNeogeo() {
-      const rom = state.pendingNeoGeoRom;
-      closeNeogeoModals();
-      resetMultiplayerState();
-      if (rom) startRealEmulator(rom);
-    }
-
-    function openNeogeoLobbyModal() {
-      initMultiplayerChannel();
-      const rom = state.pendingNeoGeoRom;
-      const input = document.getElementById("neogeo-room-name-input");
-      const pinInput = document.getElementById("neogeo-room-pin-input");
-      if (input && rom && !input.value.trim()) {
-        input.value = `Sala ${rom.name.toUpperCase()}`;
-      }
-      if (pinInput) pinInput.value = "";
-      document.getElementById("neogeo-mode-modal").classList.add("hidden");
-      document.getElementById("neogeo-lobby-modal").classList.remove("hidden");
-      refreshNeogeoRooms();
-      playConfirm();
-    }
-
-    function refreshNeogeoRooms() {
-      const now = Date.now();
-      for (const [id, r] of activeRoomsMap.entries()) {
-        if (now - (r.lastSeen || 0) > 10000) activeRoomsMap.delete(id);
-      }
-      sendNetMessage({ type: "REQUEST_ROOMS" });
-      renderNeogeoRoomsList();
-    }
-
-    function renderNeogeoRoomsList() {
-      const listEl = document.getElementById("neogeo-rooms-list");
-      const countEl = document.getElementById("neogeo-rooms-count");
-      if (!listEl) return;
-
-      const rooms = Array.from(activeRoomsMap.values()).filter(r => r.hostId !== peerId);
-      if (countEl) countEl.textContent = String(rooms.length);
-
-      if (rooms.length === 0) {
-        listEl.innerHTML = `
-          <div class="flex-1 flex items-center justify-center text-center p-2 border border-dashed border-zinc-700 rounded text-[8px] text-zinc-400">
-            No hay salas visibles aún. Crea una arriba o toca ↻ RED.
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = "";
-      rooms.forEach(room => {
-        const lockBadge = room.hasPin
-          ? `<span class="text-amber-300 font-bold">🔒 PIN</span>`
-          : `<span class="text-emerald-300">Abierta</span>`;
-        const item = document.createElement("div");
-        item.className = "bg-zinc-900 border border-cyan-500/35 rounded px-1.5 py-1 flex items-center justify-between gap-1 shrink-0";
-        item.innerHTML = `
-          <div class="min-w-0">
-            <div class="text-[9px] font-bold text-white truncate">${escapeHtml(room.roomName || "Partida Neo Geo")}</div>
-            <div class="text-[7.5px] text-cyan-300 truncate">${escapeHtml(room.romName || "NEO GEO")} • ${lockBadge}</div>
-          </div>
-          <button type="button" class="px-1.5 py-1 rounded bg-cyan-600 hover:bg-cyan-500 pixel-font text-[5.5px] text-white shrink-0">
-            UNIR P2
-          </button>
-        `;
-        item.querySelector("button").onclick = () => onClickJoinRoom(room);
-        listEl.appendChild(item);
-      });
-    }
-
-    function hostNeogeoMultiplayerRoom() {
-      const rom = state.pendingNeoGeoRom;
-      if (!rom) return;
-      const input = document.getElementById("neogeo-room-name-input");
-      const pinInput = document.getElementById("neogeo-room-pin-input");
-      const customName = (input && input.value.trim()) ? input.value.trim() : `Sala ${rom.name.toUpperCase()}`;
-      const rawPin = pinInput ? String(pinInput.value || "").trim() : "";
-
-      if (rawPin && rawPin.length !== 4) {
-        showToast("EL PIN DEBE SER DE 4 DÍGITOS");
-        return;
-      }
-
-      resetMultiplayerState();
-      state.multiplayer.active = true;
-      state.multiplayer.role = "P1";
-      state.multiplayer.roomId = "room_" + Math.random().toString(36).slice(2, 9);
-      state.multiplayer.roomName = customName;
-      state.multiplayer.roomPin = rawPin;
-      state.multiplayer.peerConnected = false;
-
-      closeNeogeoModals();
-      startRealEmulator(rom, false);
-      startRoomAnnounceLoop();
-      showToast(rawPin ? "SALA CREADA CON PIN" : "SALA CREADA (P1)");
-    }
-
-    function onClickJoinRoom(room) {
-      if (!room || !room.roomId) return;
-      if (room.hasPin) {
-        state.pendingJoinRoom = room;
-        document.getElementById("neogeo-pin-room-label").textContent = room.roomName || "Partida Neo Geo";
-        document.getElementById("neogeo-join-pin-input").value = "";
-        document.getElementById("neogeo-pin-error").classList.add("hidden");
-        document.getElementById("neogeo-pin-modal").classList.remove("hidden");
-        setTimeout(() => {
-          const inp = document.getElementById("neogeo-join-pin-input");
-          if (inp) inp.focus();
-        }, 50);
-        playBlip();
-        return;
-      }
-      joinNeogeoRoomAsP2(room, "");
-    }
-
-    function closeJoinPinModal() {
-      state.pendingJoinRoom = null;
-      document.getElementById("neogeo-pin-error").classList.add("hidden");
-      document.getElementById("neogeo-pin-modal").classList.add("hidden");
-      playBlip();
-    }
-
-    function submitJoinPin() {
-      const room = state.pendingJoinRoom;
-      const pinInput = document.getElementById("neogeo-join-pin-input");
-      const errEl = document.getElementById("neogeo-pin-error");
-      const pinVal = pinInput ? String(pinInput.value || "").trim() : "";
-
-      if (!room) return;
-      if (pinVal.length !== 4) {
-        errEl.textContent = "Ingresa los 4 dígitos del PIN.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      errEl.classList.add("hidden");
-      closeJoinPinModal();
-      joinNeogeoRoomAsP2(room, pinVal);
-    }
-
-    function joinNeogeoRoomAsP2(room, pinCode = "") {
-      if (!room || !room.roomId) return;
-      state.multiplayer.active = true;
-      state.multiplayer.role = "P2";
-      state.multiplayer.roomId = room.roomId;
-      state.multiplayer.roomName = room.roomName || "Sala Neo Geo";
-      state.multiplayer.roomPin = pinCode;
-      state.multiplayer.peerConnected = true;
-
-      const localRom = state.loadedRoms.find(r =>
-        (room.romId && r.id === room.romId) ||
-        (room.romName && r.name.toLowerCase() === String(room.romName).toLowerCase() && r.core === "arcade")
-      ) || state.pendingNeoGeoRom;
-
-      closeNeogeoModals();
-      sendNetMessage({
-        type: "JOIN_REQUEST",
-        roomId: room.roomId,
-        romName: room.romName,
-        pin: pinCode
-      });
-
-      if (localRom && localRom.buffer) {
-        startRealEmulator(localRom, false);
-      } else {
-        setGameFullscreenView(true);
-        switchScreen("emu");
-        updateMultiBadge();
-      }
-      showToast("ENTRAR COMO P2");
     }
 
     function saveUserSettings() {
@@ -1323,8 +787,6 @@
         led.classList.add("led-off");
         stopDpadRepeat();
         stopAllLoops();
-        closeNeogeoModals();
-        resetMultiplayerState();
         destroyEmulatorInstance();
         setGameFullscreenView(false);
         closeSettingsScreen(false);
@@ -1614,7 +1076,7 @@
         card.className = `relative z-10 px-2 py-1.5 flex items-center justify-between transition-transform duration-150 ${
           active ? "bg-amber-950 text-amber-200" : "bg-zinc-900 text-zinc-300"
         }`;
-        const badgeLabel = rom.core === "arcade" ? (isNeoGeoRom(rom) ? "NG" : "ARC") : rom.core.toUpperCase();
+        const badgeLabel = rom.core === "arcade" ? "ARC" : rom.core.toUpperCase();
         card.innerHTML = `
           <div class="truncate pr-2">
             <span class="pixel-font text-[6.5px] bg-zinc-800 px-1 py-0.5 rounded mr-1.5">${badgeLabel}</span>
@@ -1762,7 +1224,6 @@
 
     function backFromEmulatorToStation() {
       stopAllLoops();
-      resetMultiplayerState();
       destroyEmulatorInstance();
       setGameFullscreenView(false);
       if (state.powered) {
@@ -1774,7 +1235,6 @@
 
     function exitCurrentGame() {
       stopAllLoops();
-      resetMultiplayerState();
       destroyEmulatorInstance();
       setGameFullscreenView(false);
       if (state.powered) {
@@ -2555,7 +2015,6 @@
       destroyEmulatorInstance();
       setGameFullscreenView(true);
       switchScreen("emu");
-      updateMultiBadge();
 
       state.currentRom = rom;
       const coreToUse = mapToEjsCore(rom.core, useFallbackCore);
@@ -2589,9 +2048,6 @@
           emuErrorWatchdog = null;
         }
         overlay.classList.add("hidden");
-        if (state.multiplayer.active && state.multiplayer.role === "P1") {
-          announceCurrentRoom();
-        }
         try {
           if (state.muted && window.EJS_emulator && typeof window.EJS_emulator.setVolume === "function") {
             window.EJS_emulator.setVolume(0);
@@ -2688,15 +2144,7 @@
       }
 
       if (state.currentScreen === "emu") {
-        if (state.multiplayer.active && state.multiplayer.role === "P2") {
-          dispatchLocalKey(key, true, "P2");
-          sendNetMessage({ type: "PLAYER_INPUT", roomId: state.multiplayer.roomId, player: "P2", key, pressed: true });
-        } else if (state.multiplayer.active && state.multiplayer.role === "P1") {
-          dispatchLocalKey(key, true, "P1");
-          sendNetMessage({ type: "PLAYER_INPUT", roomId: state.multiplayer.roomId, player: "P1", key, pressed: true });
-        } else {
-          dispatchLocalKey(key, true, "P1");
-        }
+        dispatchLocalKey(key, true);
       }
 
       if (
@@ -2781,15 +2229,7 @@
         stopDpadRepeat();
       }
       if (state.currentScreen === "emu") {
-        if (state.multiplayer.active && state.multiplayer.role === "P2") {
-          dispatchLocalKey(key, false, "P2");
-          sendNetMessage({ type: "PLAYER_INPUT", roomId: state.multiplayer.roomId, player: "P2", key, pressed: false });
-        } else if (state.multiplayer.active && state.multiplayer.role === "P1") {
-          dispatchLocalKey(key, false, "P1");
-          sendNetMessage({ type: "PLAYER_INPUT", roomId: state.multiplayer.roomId, player: "P1", key, pressed: false });
-        } else {
-          dispatchLocalKey(key, false, "P1");
-        }
+        dispatchLocalKey(key, false);
       }
     }
 
@@ -2856,7 +2296,6 @@
       loadUserSettings();
       mountLcd();
       syncSettingsUI();
-      initMultiplayerChannel();
       state.loadedRoms = await loadRomsFromDb();
       state.neogeoBiosBuffer = await loadNeogeoBiosFromDb();
     };
