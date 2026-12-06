@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SIMBOXX | eGamesBros Portable System</title>
+
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SIMBOXX" />
+  <meta name="theme-color" content="#0e9aa7" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@600;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    input[type="text"], input[type="search"] {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b101b;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    #console-wrapper {
+      width: 100%;
+      max-width: 420px;
+      height: 100dvh;
+      max-height: 820px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .shell-surface {
+      background: linear-gradient(145deg, #0e9aa7 0%, #096c75 100%);
+      box-shadow: inset 2px 2px 6px rgba(255, 255, 255, 0.2), 0 14px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .power-switch-track {
+      width: 56px;
+      height: 22px;
+      background: #18181b;
+      border-radius: 999px;
+      padding: 2px;
+      border: 2px solid rgba(0,0,0,0.6);
+      cursor: pointer;
+      position: relative;
+    }
+    .power-switch-knob {
+      width: 24px;
+      height: 14px;
+      background: #52525b;
+      border-radius: 999px;
+      transition: transform 0.18s ease;
+    }
+    .power-on .power-switch-knob {
+      transform: translateX(24px);
+      background: #ef4444;
+    }
+
+    #lcd-container {
+      position: relative;
+      background: #3f463c;
+      overflow: hidden;
+    }
+
+    #lcd-container.game-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      z-index: 90 !important;
+      border-radius: 0 !important;
+    }
+
+    #lcd-container.game-fullscreen::after {
+      display: none !important;
+    }
+
+    .lcd-grid::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.12) 50%);
+      background-size: 100% 3px;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .mono-filter {
+      filter: grayscale(100%) sepia(50%) hue-rotate(42deg) contrast(112%);
+    }
+
+    .led-off {
+      background: #3f1d1d;
+    }
+    .led-on {
+      background: #ff2a2a;
+      box-shadow: 0 0 8px #ff2a2a;
+    }
+
+    .dpad-btn {
+      background: #27272a;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.65);
+    }
+    .dpad-btn:active, .dpad-btn.pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.8);
+    }
+
+    .action-btn {
+      background: #27272a;
+      color: #d4d4d8;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.7);
+    }
+    .action-btn:active, .action-btn.pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+    }
+
+    .pill-btn {
+      background: #27272a;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.75);
+    }
+    .pill-btn:active, .pill-btn.pressed {
+      transform: translateY(1px);
+    }
+
+    .speaker-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 5px);
+      gap: 5px;
+      transform: rotate(-28deg);
+    }
+    .speaker-hole {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #station-rom-list {
+      touch-action: pan-y;
+    }
+  </style>
+</head>
+<body>
+
+  <input type="file" id="rom-file-input" accept=".gb,.gbc,.gba,.nes,.sfc,.smc,.zip" multiple class="hidden" />
+
+  <div id="console-wrapper" class="p-2 sm:p-3">
+    <div id="shell-classic" class="shell-surface w-full h-full rounded-[24px] rounded-br-[58px] p-4 flex flex-col justify-between relative border-2 border-black/30">
+
+      <div class="flex items-center justify-between px-1 pb-1">
+        <div class="flex items-center gap-2">
+          <div id="power-switch-classic" class="power-switch-track" onclick="togglePower()" title="Encender / Apagar SIMBOXX">
+            <div class="power-switch-knob"></div>
+          </div>
+          <span class="text-[10px] font-extrabold tracking-widest uppercase text-black/60">OFF • ON</span>
+        </div>
+
+        <button onclick="openSettingsScreen()" class="px-2 py-0.5 rounded-full bg-black/25 hover:bg-black/40 text-white/85 text-[9px] font-bold tracking-wider border border-white/15" title="Configuración">
+          ⚙ AJUSTES
+        </button>
+      </div>
+
+      <div class="bg-[#1c1d21] rounded-t-2xl rounded-b-xl rounded-br-[36px] p-3 sm:p-4 border border-black/60 flex flex-col items-center">
+        <div class="w-full flex items-center gap-2.5">
+          <div class="flex flex-col items-center justify-center w-9 shrink-0">
+            <div class="flex items-center gap-0.5 mb-1">
+              <div id="led-classic" class="w-2.5 h-2.5 rounded-full led-off"></div>
+              <span class="text-zinc-500 text-[8px] font-bold tracking-tighter">)))</span>
+            </div>
+            <span class="text-[7px] font-bold text-zinc-400 tracking-wider">POWER</span>
+          </div>
+
+          <div id="lcd-slot-classic" class="flex-1 aspect-[10/9] rounded-md border-2 border-black/80 relative overflow-hidden"></div>
+        </div>
+
+        <div class="mt-2.5 flex items-center justify-center gap-1.5 select-none">
+          <span class="text-zinc-200 font-black italic tracking-wider text-base sm:text-lg">SIMBOXX</span>
+          <span id="bezel-color-word" class="font-black italic text-base sm:text-lg tracking-tight">
+            <span class="text-rose-500">C</span><span class="text-purple-500">O</span><span class="text-lime-400">L</span><span class="text-amber-400">O</span><span class="text-sky-400">R</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="my-1.5 flex justify-center px-2">
+        <div id="shell-brand-pill" class="px-5 py-0.5 rounded-full border border-black/25 bg-black/10">
+          <span class="text-[11px] font-extrabold tracking-widest text-black/45">eGamesBros</span>
+        </div>
+        <div id="shell-search-bar" class="hidden w-full max-w-[300px] flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-black/40 bg-zinc-900">
+          <span class="text-[11px] text-sky-400">🔍</span>
+          <input id="rom-search-input-shell" type="text" placeholder="Buscar ROM..." oninput="setRomSearchQuery(this.value)"
+            class="flex-1 bg-transparent text-white text-[11px] font-semibold placeholder-zinc-400 focus:outline-none" />
+          <button type="button" onclick="clearRomSearch()" class="text-zinc-400 hover:text-white text-xs font-bold px-1">✕</button>
+        </div>
+      </div>
+
+      <div class="flex-1 flex flex-col justify-between pt-1 pb-2 px-2">
+        <div class="flex items-center justify-between my-auto">
+          <div class="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+            <div class="w-9 h-9 bg-[#27272a] z-10 flex items-center justify-center">
+              <div class="w-5 h-5 rounded-full bg-black/35"></div>
+            </div>
+            <button data-key="UP" class="dpad-btn absolute top-0 left-1/2 -translate-x-1/2 w-9 h-10 rounded-t-md flex items-center justify-center text-zinc-500 text-xs">▲</button>
+            <button data-key="DOWN" class="dpad-btn absolute bottom-0 left-1/2 -translate-x-1/2 w-9 h-10 rounded-b-md flex items-center justify-center text-zinc-500 text-xs">▼</button>
+            <button data-key="LEFT" class="dpad-btn absolute left-0 top-1/2 -translate-y-1/2 w-10 h-9 rounded-l-md flex items-center justify-center text-zinc-500 text-xs">◀</button>
+            <button data-key="RIGHT" class="dpad-btn absolute right-0 top-1/2 -translate-y-1/2 w-10 h-9 rounded-r-md flex items-center justify-center text-zinc-500 text-xs">▶</button>
+          </div>
+
+          <div class="relative w-32 h-28 flex items-center justify-center">
+            <button data-key="B" class="action-btn absolute bottom-3 left-1 w-[52px] h-[52px] rounded-full font-black text-lg flex items-center justify-center">B</button>
+            <button data-key="A" class="action-btn absolute top-3 right-1 w-[52px] h-[52px] rounded-full font-black text-lg flex items-center justify-center">A</button>
+          </div>
+        </div>
+
+        <div class="relative flex items-center justify-center pt-2 pb-1">
+          <div class="flex items-center gap-5">
+            <div class="flex flex-col items-center gap-1">
+              <button data-key="SELECT" class="pill-btn w-11 h-3.5 rounded-full"></button>
+              <span class="text-[9px] font-extrabold tracking-widest text-black/55">SELECT</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <button data-key="START" class="pill-btn w-11 h-3.5 rounded-full"></button>
+              <span class="text-[9px] font-extrabold tracking-widest text-black/55">START</span>
+            </div>
+          </div>
+
+          <div class="speaker-grid absolute right-2 bottom-0">
+            <div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div>
+            <div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div>
+            <div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div>
+            <div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div><div class="speaker-hole"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PANTALLA LCD ÚNICA ==================== -->
+  <div id="lcd-container" class="w-full h-full lcd-grid select-none">
+
+    <!-- 1. APAGADO -->
+    <div id="screen-off" class="w-full h-full flex flex-col items-center justify-center bg-[#3b4238] text-center p-4">
+      <div class="text-black/30 pixel-font text-[9px] leading-relaxed">
+        SIMBOXX SYSTEM<br/>
+        <span class="text-[7px]">DESLIZA POWER PARA ENCENDER</span>
+      </div>
+    </div>
+
+    <!-- 2. BOOTLOADER -->
+    <div id="screen-boot" class="hidden w-full h-full bg-[#e8ebd8] flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div id="boot-logo-box" class="flex flex-col items-center transition-transform duration-1000 ease-linear -translate-y-36">
+        <div id="boot-retrosbx" class="font-black italic text-2xl sm:text-3xl tracking-tight">
+          <span class="text-blue-700">R</span><span class="text-green-600">e</span><span class="text-pink-600">t</span><span class="text-red-600">r</span><span class="text-amber-500">o</span><span class="text-blue-700">S</span><span class="text-green-600">B</span><span class="text-pink-600">X</span>
+        </div>
+        <div id="boot-brand" class="mt-3 px-2.5 py-0.5 border-2 border-zinc-800 rounded-full text-[9px] font-black tracking-widest text-zinc-900 opacity-0 transition-opacity duration-300">
+          eGamesBros®
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. MENÚ PRINCIPAL -->
+    <div id="screen-menu" class="hidden w-full h-full bg-[#dce3c8] text-zinc-900 flex flex-col justify-between p-2.5">
+      <div class="flex items-center justify-between border-b-2 border-zinc-800 pb-1">
+        <span class="pixel-font text-[8px] font-bold text-zinc-800">SIMBOXX OS v2.7</span>
+        <span id="os-mode-badge" class="pixel-font text-[7px] bg-zinc-800 text-[#dce3c8] px-1.5 py-0.5 rounded">COLOR</span>
+      </div>
+
+      <div id="menu-list" class="flex-1 flex flex-col justify-center gap-1 my-1 overflow-y-auto no-scrollbar">
+        <div data-index="0" onclick="selectMenuItem(0)" class="menu-item cursor-pointer p-1.5 rounded border-2 border-zinc-800 bg-zinc-800 text-[#dce3c8] flex items-center justify-between">
+          <div>
+            <div class="pixel-font text-[7.5px]">▶ SPACE INVADERS 8-BIT</div>
+            <div class="text-[8.5px] opacity-80 mt-0.5">Defensa Galáctica • Oleadas y OVNI</div>
+          </div>
+          <span class="text-xs">👾</span>
+        </div>
+
+        <div data-index="1" onclick="selectMenuItem(1)" class="menu-item cursor-pointer p-1.5 rounded border-2 border-zinc-800/40 flex items-center justify-between">
+          <div>
+            <div class="pixel-font text-[7.5px]">SNAKE DX RETRO</div>
+            <div class="text-[8.5px] opacity-75 mt-0.5">Clásico Portátil • Música y Récord</div>
+          </div>
+          <span class="text-xs">🐍</span>
+        </div>
+
+        <div data-index="2" onclick="selectMenuItem(2)" class="menu-item cursor-pointer p-1.5 rounded border-2 border-zinc-800/40 flex items-center justify-between">
+          <div>
+            <div class="pixel-font text-[7.5px]">SIMBOXX STATION</div>
+            <div class="text-[8.5px] opacity-75 mt-0.5">GB, GBC, GBA, NES, SNES y ARCADE</div>
+          </div>
+          <span class="text-xs">💾</span>
+        </div>
+
+        <div data-index="3" onclick="selectMenuItem(3)" class="menu-item cursor-pointer p-1.5 rounded border-2 border-zinc-800/40 flex items-center justify-between">
+          <div>
+            <div class="pixel-font text-[7.5px]">CONFIGURACIÓN</div>
+            <div class="text-[8.5px] opacity-75 mt-0.5">Pantalla y Audio</div>
+          </div>
+          <span class="text-xs">⚙️</span>
+        </div>
+      </div>
+
+      <div class="border-t border-zinc-800/40 pt-1 flex items-center justify-between text-[7.5px] font-bold text-zinc-700">
+        <span>[A] ENTRAR</span>
+        <span>[A+B+SEL] AJUSTES</span>
+      </div>
+    </div>
+
+    <!-- 3B. ESTACIÓN DE ROMS -->
+    <div id="screen-station" class="hidden w-full h-full bg-[#0b1120] text-zinc-100 flex flex-col justify-between p-2 relative">
+      <div class="flex items-center justify-between border-b border-sky-500/30 pb-1 gap-1">
+        <button onclick="exitCurrentGame()" class="pixel-font text-[6.5px] bg-zinc-800 hover:bg-zinc-700 text-zinc-100 px-1.5 py-0.5 rounded border border-white/15 shrink-0">
+          ◀ MENÚ
+        </button>
+        <span class="pixel-font text-[6px] text-sky-400 truncate">STATION</span>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="toggleStationSearchBox()" id="btn-toggle-search" title="Buscar ROM"
+            class="px-1.5 py-0.5 rounded bg-sky-900/80 hover:bg-sky-800 border border-sky-400/40 text-[9px] leading-none">
+            🔍
+          </button>
+          <span id="station-count-badge" class="pixel-font text-[6.5px] bg-sky-900/70 text-sky-200 px-1.5 py-0.5 rounded">0 ROMS</span>
+        </div>
+      </div>
+
+      <div id="station-search-panel" class="hidden mt-1 flex items-center gap-1 bg-zinc-900 border border-sky-400/60 rounded px-1.5 py-1">
+        <span class="text-[9px]">🔍</span>
+        <input id="rom-search-input-lcd" type="text" placeholder="Filtrar juego..." oninput="setRomSearchQuery(this.value)"
+          class="flex-1 bg-transparent text-white text-[10px] font-semibold placeholder-zinc-400 focus:outline-none min-w-0" />
+        <button type="button" onclick="clearRomSearch()" class="pixel-font text-[7px] text-rose-400 px-1">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 my-1">
+        <button id="sys-tab-gb" onclick="setStationSystem('gb')" class="py-0.5 px-1 rounded border border-sky-400 bg-sky-950/80 text-center">
+          <div class="pixel-font text-[6px] text-sky-300">GB</div>
+        </button>
+        <button id="sys-tab-gbc" onclick="setStationSystem('gbc')" class="py-0.5 px-1 rounded border border-zinc-700 bg-zinc-900/70 text-center">
+          <div class="pixel-font text-[6px] text-amber-300">GBC</div>
+        </button>
+        <button id="sys-tab-gba" onclick="setStationSystem('gba')" class="py-0.5 px-1 rounded border border-zinc-700 bg-zinc-900/70 text-center">
+          <div class="pixel-font text-[6px] text-emerald-300">GBA</div>
+        </button>
+        <button id="sys-tab-nes" onclick="setStationSystem('nes')" class="py-0.5 px-1 rounded border border-zinc-700 bg-zinc-900/70 text-center">
+          <div class="pixel-font text-[6px] text-rose-300">NES</div>
+        </button>
+        <button id="sys-tab-snes" onclick="setStationSystem('snes')" class="py-0.5 px-1 rounded border border-zinc-700 bg-zinc-900/70 text-center">
+          <div class="pixel-font text-[6px] text-purple-300">SNES</div>
+        </button>
+        <button id="sys-tab-arcade" onclick="setStationSystem('arcade')" class="py-0.5 px-1 rounded border border-zinc-700 bg-zinc-900/70 text-center">
+          <div class="pixel-font text-[6px] text-cyan-300">ARCADE</div>
+        </button>
+      </div>
+
+      <div id="station-rom-list" class="flex-1 flex flex-col gap-1 overflow-y-auto no-scrollbar my-0.5"></div>
+
+      <div class="flex items-center justify-between gap-1 pt-1 border-t border-white/10">
+        <button onclick="triggerRomPicker()" class="flex-1 py-1 bg-emerald-700 hover:bg-emerald-600 rounded pixel-font text-[6.5px] text-white">
+          + CARGAR ROM / ZIP
+        </button>
+        <button onclick="exitCurrentGame()" class="py-1 px-2 bg-zinc-800 hover:bg-zinc-700 rounded pixel-font text-[6.5px] text-zinc-200">
+          ◀ VOLVER
+        </button>
+      </div>
+
+      <!-- Modal exclusivo NEO GEO: Partida privada o Partida multijugador -->
+      <div id="neogeo-mode-modal" class="hidden absolute inset-0 bg-black/90 z-40 flex flex-col justify-between p-2.5">
+        <div class="flex items-center justify-between border-b border-cyan-500/40 pb-1">
+          <span class="pixel-font text-[6.5px] text-cyan-300">NEO GEO • MODO</span>
+          <button type="button" onclick="closeNeogeoModals()" class="pixel-font text-[7px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-300">✕</button>
+        </div>
+
+        <div class="text-center my-1">
+          <div id="neogeo-selected-rom-name" class="text-[10px] font-extrabold text-white truncate">ROM</div>
+          <div class="text-[8.5px] text-cyan-200/80 mt-0.5">Elige cómo jugar en Neo Geo</div>
+        </div>
+
+        <div class="flex flex-col gap-2 my-auto">
+          <button type="button" onclick="startPrivateNeogeo()"
+            class="w-full py-2 px-2.5 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-500 text-left">
+            <div class="pixel-font text-[7px] text-white">▶ PARTIDA PRIVADA</div>
+            <div class="text-[8.5px] text-zinc-300 mt-0.5">Jugar solo en este dispositivo</div>
+          </button>
+
+          <button type="button" onclick="openNeogeoLobbyModal()"
+            class="w-full py-2 px-2.5 rounded bg-cyan-950 hover:bg-cyan-900 border border-cyan-400 text-left">
+            <div class="pixel-font text-[7px] text-cyan-300">⚡ PARTIDA MULTIJUGADOR</div>
+            <div class="text-[8.5px] text-cyan-100/85 mt-0.5">Iniciar sala o unirte como Jugador 2</div>
+          </button>
+        </div>
+
+        <button type="button" onclick="closeNeogeoModals()" class="w-full py-1 bg-zinc-800 rounded pixel-font text-[6.5px] text-zinc-300">
+          CANCELAR
+        </button>
+      </div>
+
+      <!-- Submenú Multijugador NEO GEO: Iniciar/Renombrar o Ver partidas activas -->
+      <div id="neogeo-lobby-modal" class="hidden absolute inset-0 bg-[#070d19]/95 z-40 flex flex-col justify-between p-2">
+        <div class="flex items-center justify-between border-b border-cyan-500/40 pb-1 gap-1">
+          <button type="button" onclick="backToNeogeoModeModal()" class="pixel-font text-[6px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-200">
+            ◀ MODO
+          </button>
+          <span class="pixel-font text-[6px] text-cyan-300 truncate">MULTI NEO GEO</span>
+          <button type="button" onclick="refreshNeogeoRooms()" class="pixel-font text-[6px] bg-sky-900 px-1.5 py-0.5 rounded text-sky-200">
+            ↻ RED
+          </button>
+        </div>
+
+        <!-- Renombrar e iniciar partida -->
+        <div class="bg-zinc-900/90 border border-cyan-500/30 rounded p-1.5 mt-1">
+          <div class="pixel-font text-[6px] text-amber-300 mb-1">RENOMBRAR E INICIAR PARTIDA</div>
+          <div class="flex items-center gap-1">
+            <input id="neogeo-room-name-input" type="text" maxlength="28" placeholder="Nombre de partida..."
+              class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-cyan-400 rounded px-1.5 py-1 text-[9.5px] text-white focus:outline-none min-w-0" />
+            <button type="button" onclick="hostNeogeoMultiplayerRoom()"
+              class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 pixel-font text-[6px] text-white shrink-0">
+              INICIAR
+            </button>
+          </div>
+        </div>
+
+        <!-- Partidas activas en la red -->
+        <div class="flex-1 flex flex-col min-h-0 mt-1">
+          <div class="pixel-font text-[6px] text-cyan-300 mb-1 flex items-center justify-between">
+            <span>PARTIDAS EN RED (P2)</span>
+            <span id="neogeo-rooms-count" class="text-zinc-400">0</span>
+          </div>
+          <div id="neogeo-rooms-list" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1"></div>
+        </div>
+
+        <div id="neogeo-net-status" class="text-[8px] text-cyan-200/80 truncate pt-1 border-t border-white/10">
+          Canal listo • Misma ROM requerida para P1/P2
+        </div>
+      </div>
+
+      <div id="zip-progress-overlay" class="hidden absolute inset-0 bg-[#0b1120]/95 z-40 flex flex-col items-center justify-center p-4 text-center">
+        <div class="pixel-font text-[8px] text-emerald-400 mb-2">DESCOMPRIMIENDO ARCHIVO</div>
+        <div id="zip-progress-file" class="text-[10px] text-zinc-300 font-semibold truncate w-full max-w-[230px] mb-2">
+          Preparando paquete...
+        </div>
+        <div class="w-full max-w-[230px] h-3.5 bg-zinc-800 rounded border border-emerald-500/50 overflow-hidden p-0.5 mb-1.5">
+          <div id="zip-progress-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 0%"></div>
+        </div>
+        <div id="zip-progress-pct" class="pixel-font text-[9px] text-white">0%</div>
+      </div>
+    </div>
+
+    <!-- Modal de confirmación al deslizar para eliminar ROM -->
+    <div id="delete-rom-modal" class="hidden absolute inset-0 bg-black/80 z-50 flex items-center justify-center p-3">
+      <div class="w-full max-w-[260px] bg-zinc-900 border-2 border-zinc-600 rounded-lg p-3 text-center text-zinc-100">
+        <div class="pixel-font text-[8px] text-rose-400 mb-1.5">¿ELIMINAR ROM?</div>
+        <p id="delete-rom-name" class="text-[11px] font-bold text-white truncate mb-3"></p>
+        <div class="flex items-center justify-center gap-4">
+          <button id="btn-confirm-delete" type="button" aria-label="Sí, eliminar"
+            class="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg flex items-center justify-center">
+            ✓
+          </button>
+          <button id="btn-cancel-delete" type="button" aria-label="No, cancelar"
+            class="w-11 h-11 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-black text-lg flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de confirmación para salir de un juego activo -->
+    <div id="exit-game-modal" class="hidden fixed inset-0 bg-black/85 z-[110] flex items-center justify-center p-4">
+      <div class="w-full max-w-[275px] bg-zinc-900 border-2 border-amber-400 rounded-xl p-4 text-center text-zinc-100">
+        <div class="pixel-font text-[8.5px] text-amber-400 mb-2">¿SALIR DEL JUEGO?</div>
+        <p class="text-[11px] text-zinc-300 leading-snug mb-4">
+          Se cerrará por completo la emulación actual y volverás a la lista.
+        </p>
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" onclick="confirmExitGame()"
+            class="flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white pixel-font text-[7.5px]">
+            SÍ, SALIR
+          </button>
+          <button type="button" onclick="cancelExitGame()"
+            class="flex-1 py-2 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-white pixel-font text-[7.5px]">
+            CONTINUAR
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. JUEGO 1: SPACE INVADERS 8-BIT -->
+    <div id="screen-invaders" class="hidden w-full h-full bg-[#070b14] relative">
+      <button onclick="requestExitGame()" class="absolute top-1 left-1 z-30 pixel-font text-[6px] bg-zinc-900/85 text-lime-300 px-1.5 py-0.5 rounded border border-lime-400/40">
+        ◀ MENÚ
+      </button>
+      <canvas id="invaders-canvas" class="w-full h-full block"></canvas>
+    </div>
+
+    <!-- 5. JUEGO 2: SNAKE DX RETRO -->
+    <div id="screen-snake" class="hidden w-full h-full bg-[#9bbc0f] relative">
+      <button onclick="requestExitGame()" class="absolute top-1 left-1 z-30 pixel-font text-[6px] bg-[#0f380f]/90 text-[#9bbc0f] px-1.5 py-0.5 rounded border border-[#0f380f]">
+        ◀ MENÚ
+      </button>
+      <canvas id="snake-canvas" class="w-full h-full block"></canvas>
+    </div>
+
+    <!-- 6. EMULADOR DE CARTUCHOS EXTERNOS -->
+    <div id="screen-emu" class="hidden w-full h-full bg-black relative flex flex-col items-center justify-center">
+      <button onclick="requestExitGame()" class="fixed top-2 left-2 z-[95] pixel-font text-[7px] bg-zinc-900/90 hover:bg-zinc-800 text-white px-2 py-1 rounded border border-white/25">
+        ◀ LISTA
+      </button>
+
+      <div id="multi-badge" class="hidden fixed top-2 right-2 z-[95] pixel-font text-[6.5px] bg-cyan-950/95 text-cyan-300 px-2 py-1 rounded border border-cyan-400/50 max-w-[180px] truncate">
+        P1 • SALA
+      </div>
+
+      <div id="emu-holder" class="w-full h-full"></div>
+
+      <div id="emu-status-overlay" class="hidden absolute inset-0 bg-[#18181b] text-zinc-200 p-3 flex flex-col items-center justify-center text-center z-20">
+        <div id="emu-status-title" class="pixel-font text-[9px] text-amber-400 mb-2">LECTOR DE CARTUCHOS</div>
+        <p id="emu-status-msg" class="text-[10px] leading-relaxed text-zinc-300 mb-3">
+          No se pudo descargar el núcleo desde el servidor remoto. Reintenta o vuelve a la lista.
+        </p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button onclick="retryCurrentRom()" class="px-2.5 py-1.5 bg-sky-700 text-white rounded pixel-font text-[7px]">REINTENTAR</button>
+          <button onclick="backFromEmulatorToStation()" class="px-2.5 py-1.5 bg-zinc-700 text-white rounded pixel-font text-[7px]">◀ LISTA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. CONFIGURACIÓN MÍNIMA -->
+    <div id="screen-settings" class="hidden absolute inset-0 bg-zinc-950 text-zinc-100 p-3 flex flex-col justify-between z-40">
+      <div class="flex items-center justify-between border-b border-zinc-700 pb-1.5">
+        <span class="pixel-font text-[7.5px] text-amber-400 tracking-tight truncate pr-2">CONFIGURACIÓN</span>
+        <button onclick="closeSettingsScreen()" class="pixel-font text-[8px] bg-rose-600 px-1.5 py-0.5 rounded">X</button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2 my-auto text-[10px]">
+        <button onclick="toggleMonochrome()" id="bios-mono-btn" class="py-2.5 px-3 rounded bg-zinc-800 border border-zinc-600 font-bold text-[9.5px] text-left">
+          Pantalla: A COLOR
+        </button>
+        <button onclick="toggleMute()" id="bios-mute-btn" class="py-2.5 px-3 rounded bg-zinc-800 border border-zinc-600 font-bold text-[9.5px] text-left">
+          Audio: ACTIVADO
+        </button>
+      </div>
+
+      <button onclick="closeSettingsScreen()" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded pixel-font text-[8px] text-center">
+        VOLVER
+      </button>
+    </div>
+
+    <div id="lcd-toast" class="hidden absolute top-2 left-1/2 -translate-x-1/2 bg-zinc-900/90 text-white pixel-font text-[7px] px-2.5 py-1 rounded border border-white/20 z-40 whitespace-nowrap">
+      GUARDADO OK
+    </div>
+  </div>
+
+  <script>
+    const SETTINGS_STORAGE_KEY = "simboxx_user_settings_v4";
+    const EJS_CDN_BASE = "https://cdn.emulatorjs.org/stable/data/";
+    const STATION_SYSTEMS = ["gb", "gbc", "gba", "nes", "snes", "arcade"];
+
+    /* ==================== MULTIJUGADOR NEO GEO (P1 / P2) ==================== */
+    // Si desplegarás un servidor WebSocket propio de señalización, pon aquí su URL wss://...
+    // Mientras esté vacío, usa BroadcastChannel para pestañas/ventanas en el mismo equipo.
+    const NEOGEO_SIGNALING_WS_URL = "";
+
+    const NEOGEO_BIOS_BASES = new Set([
+      "neogeo", "neogeodx", "neogeo_bios", "uni-bios", "unibios"
+    ]);
+
+    const KNOWN_NEOGEO_ROMS = new Set([
+      "mslug", "mslug2", "mslug3", "mslug4", "mslug5", "mslugx",
+      "kof94", "kof95", "kof96", "kof97", "kof98", "kof99", "kof2000", "kof2001", "kof2002", "kof2003",
+      "fatfury1", "fatfury2", "fatfury3", "fatfursp", "garou", "rbff1", "rbff2", "rbffspec",
+      "samsho", "samsho2", "samsho3", "samsho4", "samsho5", "samsh5sp",
+      "aof", "aof2", "aof3", "viewpoint", "pulstar", "blazingstar", "shocktro", "shocktr2",
+      "twinspri", "wh1", "wh2", "wh2j", "whp", "kabukikl", "ssideki", "ssideki2", "ssideki3", "ssideki4",
+      "turfmast", "neoturf", "zupapa", "magician", "spinmast", "wakuwaku7", "breakers", "breakrev"
+    ]);
+
+    const state = {
+      powered: false,
+      booting: false,
+      currentScreen: "off",
+      settingsOpen: false,
+      exitModalOpen: false,
+      monochrome: false,
+      muted: false,
+      menuIndex: 0,
+      stationSystem: "arcade",
+      stationIndex: 0,
+      searchQuery: "",
+      searchVisible: false,
+      loadedRoms: [],
+      neogeoBiosBuffer: null,
+      currentRom: null,
+      pressedKeys: new Set(),
+      pendingNeoGeoRom: null,
+      multiplayer: {
+        active: false,
+        role: null, // "P1" | "P2"
+        roomId: null,
+        roomName: "Sala Neo Geo",
+        peerConnected: false
+      }
+    };
+
+    const peerId = "sbx_" + Math.random().toString(36).slice(2, 8);
+    const activeRoomsMap = new Map();
+    let bcChannel = null;
+    let wsSocket = null;
+    let roomAnnounceTimer = null;
+
+    function isNeoGeoRom(rom) {
+      if (!rom || rom.core !== "arcade") return false;
+      const base = String(rom.name || "").replace(/\.zip$/i, "").toLowerCase().trim();
+      if (!base || NEOGEO_BIOS_BASES.has(base)) return false;
+      return KNOWN_NEOGEO_ROMS.has(base) || /^(mslug|kof|fatfury|samsho|aof|ssideki|neogeo|turfmast)/.test(base);
+    }
+
+    function initMultiplayerChannel() {
+      if ("BroadcastChannel" in window && !bcChannel) {
+        bcChannel = new BroadcastChannel("simboxx_neogeo_net_v1");
+        bcChannel.onmessage = (ev) => handleNetMessage(ev.data);
+      }
+
+      if (NEOGEO_SIGNALING_WS_URL && !wsSocket) {
+        try {
+          wsSocket = new WebSocket(NEOGEO_SIGNALING_WS_URL);
+          wsSocket.onopen = () => {
+            setNetStatus("Conectado a señalización en red");
+            wsSocket.send(JSON.stringify({ type: "REQUEST_ROOMS", senderId: peerId }));
+          };
+          wsSocket.onmessage = (ev) => {
+            try {
+              handleNetMessage(JSON.parse(ev.data));
+            } catch (_) {}
+          };
+          wsSocket.onclose = () => {
+            wsSocket = null;
+          };
+        } catch (_) {}
+      }
+
+      if (bcChannel) {
+        bcChannel.postMessage({ type: "REQUEST_ROOMS", senderId: peerId });
+      }
+    }
+
+    function sendNetMessage(payload) {
+      initMultiplayerChannel();
+      const msg = { ...payload, senderId: peerId, ts: Date.now() };
+      if (bcChannel) {
+        try { bcChannel.postMessage(msg); } catch (_) {}
+      }
+      if (wsSocket && wsSocket.readyState === WebSocket.OPEN) {
+        try { wsSocket.send(JSON.stringify(msg)); } catch (_) {}
+      }
+    }
+
+    function setNetStatus(text) {
+      const el = document.getElementById("neogeo-net-status");
+      if (el) el.textContent = text;
+    }
+
+    function handleNetMessage(msg) {
+      if (!msg || !msg.type || msg.senderId === peerId) return;
+
+      if (msg.type === "ROOM_ANNOUNCE" && msg.room) {
+        activeRoomsMap.set(msg.room.roomId, { ...msg.room, lastSeen: Date.now() });
+        if (!document.getElementById("neogeo-lobby-modal").classList.contains("hidden")) {
+          renderNeogeoRoomsList();
+        }
+      } else if (msg.type === "ROOM_CLOSE" && msg.roomId) {
+        activeRoomsMap.delete(msg.roomId);
+        if (!document.getElementById("neogeo-lobby-modal").classList.contains("hidden")) {
+          renderNeogeoRoomsList();
+        }
+      } else if (msg.type === "REQUEST_ROOMS") {
+        if (state.multiplayer.active && state.multiplayer.role === "P1" && state.currentRom) {
+          announceCurrentRoom();
+        }
+      } else if (msg.type === "JOIN_REQUEST" && msg.roomId === state.multiplayer.roomId) {
+        if (state.multiplayer.active && state.multiplayer.role === "P1") {
+          state.multiplayer.peerConnected = true;
+          updateMultiBadge();
+          showToast("JUGADOR 2 VINCULADO");
+          sendNetMessage({
+            type: "JOIN_ACCEPTED",
+            roomId: msg.roomId,
+            targetId: msg.senderId,
+            romId: state.currentRom ? state.currentRom.id : null,
+            romName: state.currentRom ? state.currentRom.name : null,
+            roomName: state.multiplayer.roomName
+          });
+        }
+      } else if (msg.type === "JOIN_ACCEPTED" && msg.targetId === peerId) {
+        state.multiplayer.active = true;
+        state.multiplayer.role = "P2";
+        state.multiplayer.roomId = msg.roomId;
+        state.multiplayer.roomName = msg.roomName || state.multiplayer.roomName;
+        state.multiplayer.peerConnected = true;
+        closeNeogeoModals();
+        showToast("VINCULADO COMO P2");
+
+        const localRom = state.loadedRoms.find(r =>
+          (msg.romId && r.id === msg.romId) ||
+          (msg.romName && r.name.toLowerCase() === String(msg.romName).toLowerCase() && r.core === "arcade")
+        );
+        if (localRom) {
+          startRealEmulator(localRom, false);
+        } else {
+          showToast("CARGA LA MISMA ROM");
+        }
+      } else if (msg.type === "P2_INPUT" && msg.roomId === state.multiplayer.roomId) {
+        if (state.multiplayer.active && state.multiplayer.role === "P1") {
+          applyRemoteP2Input(msg.key, msg.pressed);
+        }
+      }
+    }
+
+    function applyRemoteP2Input(key, pressed) {
+      // Mapeo base para Jugador 2 (puedes ajustar teclas según núcleo/configuración en EmulatorJS)
+      const p2Map = {
+        UP: "r",
+        DOWN: "f",
+        LEFT: "d",
+        RIGHT: "g",
+        A: "u",
+        B: "i",
+        START: "2",
+        SELECT: "6"
+      };
+      const k = p2Map[key];
+      if (!k) return;
+      window.dispatchEvent(new KeyboardEvent(pressed ? "keydown" : "keyup", { key: k }));
+    }
+
+    function announceCurrentRoom() {
+      if (!state.multiplayer.active || state.multiplayer.role !== "P1" || !state.currentRom) return;
+      sendNetMessage({
+        type: "ROOM_ANNOUNCE",
+        room: {
+          roomId: state.multiplayer.roomId,
+          roomName: state.multiplayer.roomName,
+          romId: state.currentRom.id,
+          romName: state.currentRom.name,
+          hostId: peerId
+        }
+      });
+    }
+
+    function startRoomAnnounceLoop() {
+      stopRoomAnnounceLoop();
+      announceCurrentRoom();
+      roomAnnounceTimer = setInterval(() => {
+        if (!state.multiplayer.active || state.multiplayer.role !== "P1") {
+          stopRoomAnnounceLoop();
+          return;
+        }
+        announceCurrentRoom();
+      }, 2000);
+    }
+
+    function stopRoomAnnounceLoop() {
+      if (roomAnnounceTimer) {
+        clearInterval(roomAnnounceTimer);
+        roomAnnounceTimer = null;
+      }
+      if (state.multiplayer.roomId && state.multiplayer.role === "P1") {
+        sendNetMessage({ type: "ROOM_CLOSE", roomId: state.multiplayer.roomId });
+      }
+    }
+
+    function resetMultiplayerState() {
+      stopRoomAnnounceLoop();
+      state.multiplayer.active = false;
+      state.multiplayer.role = null;
+      state.multiplayer.roomId = null;
+      state.multiplayer.peerConnected = false;
+      updateMultiBadge();
+    }
+
+    function updateMultiBadge() {
+      const badge = document.getElementById("multi-badge");
+      if (!badge) return;
+      if (state.multiplayer.active && state.multiplayer.role) {
+        const connMark = state.multiplayer.peerConnected ? "●" : "○";
+        badge.textContent = `${state.multiplayer.role} ${connMark} ${state.multiplayer.roomName}`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function handleRomSelection(rom) {
+      if (!rom) return;
+      if (isNeoGeoRom(rom)) {
+        state.pendingNeoGeoRom = rom;
+        document.getElementById("neogeo-selected-rom-name").textContent = rom.name;
+        document.getElementById("neogeo-lobby-modal").classList.add("hidden");
+        document.getElementById("neogeo-mode-modal").classList.remove("hidden");
+        playBlip();
+        return;
+      }
+      resetMultiplayerState();
+      startRealEmulator(rom);
+    }
+
+    function closeNeogeoModals() {
+      state.pendingNeoGeoRom = null;
+      document.getElementById("neogeo-mode-modal").classList.add("hidden");
+      document.getElementById("neogeo-lobby-modal").classList.add("hidden");
+    }
+
+    function backToNeogeoModeModal() {
+      document.getElementById("neogeo-lobby-modal").classList.add("hidden");
+      document.getElementById("neogeo-mode-modal").classList.remove("hidden");
+      playBlip();
+    }
+
+    function startPrivateNeogeo() {
+      const rom = state.pendingNeoGeoRom;
+      closeNeogeoModals();
+      resetMultiplayerState();
+      if (rom) startRealEmulator(rom);
+    }
+
+    function openNeogeoLobbyModal() {
+      initMultiplayerChannel();
+      const rom = state.pendingNeoGeoRom;
+      const input = document.getElementById("neogeo-room-name-input");
+      if (input && rom && !input.value.trim()) {
+        input.value = `Sala ${rom.name.toUpperCase()}`;
+      }
+      document.getElementById("neogeo-mode-modal").classList.add("hidden");
+      document.getElementById("neogeo-lobby-modal").classList.remove("hidden");
+      refreshNeogeoRooms();
+      playConfirm();
+    }
+
+    function refreshNeogeoRooms() {
+      const now = Date.now();
+      for (const [id, r] of activeRoomsMap.entries()) {
+        if (now - (r.lastSeen || 0) > 8000) activeRoomsMap.delete(id);
+      }
+      sendNetMessage({ type: "REQUEST_ROOMS" });
+      renderNeogeoRoomsList();
+    }
+
+    function renderNeogeoRoomsList() {
+      const listEl = document.getElementById("neogeo-rooms-list");
+      const countEl = document.getElementById("neogeo-rooms-count");
+      if (!listEl) return;
+
+      const rooms = Array.from(activeRoomsMap.values()).filter(r => r.hostId !== peerId);
+      if (countEl) countEl.textContent = String(rooms.length);
+
+      if (rooms.length === 0) {
+        listEl.innerHTML = `
+          <div class="flex-1 flex items-center justify-center text-center p-2 border border-dashed border-zinc-700 rounded text-[8.5px] text-zinc-400">
+            No hay partidas activas en este momento. Inicia una arriba o toca ↻ RED.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      rooms.forEach(room => {
+        const item = document.createElement("div");
+        item.className = "bg-zinc-900 border border-cyan-500/30 rounded px-2 py-1 flex items-center justify-between gap-1.5";
+        item.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[9.5px] font-bold text-white truncate">${escapeHtml(room.roomName || "Partida Neo Geo")}</div>
+            <div class="text-[8px] text-cyan-300 truncate">${escapeHtml(room.romName || "NEO GEO")} • P1 listo</div>
+          </div>
+          <button type="button" class="px-2 py-1 rounded bg-cyan-600 hover:bg-cyan-500 pixel-font text-[6px] text-white shrink-0">
+            UNIR P2
+          </button>
+        `;
+        item.querySelector("button").onclick = () => joinNeogeoRoomAsP2(room);
+        listEl.appendChild(item);
+      });
+    }
+
+    function hostNeogeoMultiplayerRoom() {
+      const rom = state.pendingNeoGeoRom;
+      if (!rom) return;
+      const input = document.getElementById("neogeo-room-name-input");
+      const customName = (input && input.value.trim()) ? input.value.trim() : `Sala ${rom.name.toUpperCase()}`;
+
+      resetMultiplayerState();
+      state.multiplayer.active = true;
+      state.multiplayer.role = "P1";
+      state.multiplayer.roomId = "room_" + Math.random().toString(36).slice(2, 9);
+      state.multiplayer.roomName = customName;
+      state.multiplayer.peerConnected = false;
+
+      closeNeogeoModals();
+      startRealEmulator(rom, false);
+      startRoomAnnounceLoop();
+      showToast("SALA CREADA (P1)");
+    }
+
+    function joinNeogeoRoomAsP2(room) {
+      if (!room || !room.roomId) return;
+      state.multiplayer.active = true;
+      state.multiplayer.role = "P2";
+      state.multiplayer.roomId = room.roomId;
+      state.multiplayer.roomName = room.roomName || "Sala Neo Geo";
+      state.multiplayer.peerConnected = true;
+
+      setNetStatus(`Solicitando enlace a "${state.multiplayer.roomName}"...`);
+      sendNetMessage({
+        type: "JOIN_REQUEST",
+        roomId: room.roomId,
+        romName: room.romName
+      });
+
+      const localRom = state.loadedRoms.find(r =>
+        (room.romId && r.id === room.romId) ||
+        (room.romName && r.name.toLowerCase() === String(room.romName).toLowerCase() && r.core === "arcade")
+      ) || state.pendingNeoGeoRom;
+
+      closeNeogeoModals();
+      if (localRom) {
+        startRealEmulator(localRom, false);
+      }
+      showToast("CONECTADO COMO P2");
+    }
+
+    function saveUserSettings() {
+      try {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+          monochrome: state.monochrome,
+          muted: state.muted,
+          stationSystem: state.stationSystem
+        }));
+      } catch (_) {}
+    }
+
+    function loadUserSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === "object") {
+          if (typeof saved.monochrome === "boolean") state.monochrome = saved.monochrome;
+          if (typeof saved.muted === "boolean") state.muted = saved.muted;
+          if (STATION_SYSTEMS.includes(saved.stationSystem)) state.stationSystem = saved.stationSystem;
+        }
+      } catch (_) {}
+    }
+
+    function syncSettingsUI() {
+      document.getElementById("bios-mute-btn").textContent = state.muted ? "Audio: SILENCIO" : "Audio: ACTIVADO";
+      const lcd = document.getElementById("lcd-container");
+      const biosBtn = document.getElementById("bios-mono-btn");
+      const osBadge = document.getElementById("os-mode-badge");
+      const bezelColor = document.getElementById("bezel-color-word");
+      if (state.monochrome) {
+        lcd.classList.add("mono-filter");
+        biosBtn.textContent = "Pantalla: MONOCROMO";
+        osBadge.textContent = "DMG-89";
+        bezelColor.classList.add("opacity-25");
+      } else {
+        lcd.classList.remove("mono-filter");
+        biosBtn.textContent = "Pantalla: A COLOR";
+        osBadge.textContent = "COLOR";
+        bezelColor.classList.remove("opacity-25");
+      }
+    }
+
+    /* ==================== INDEXEDDB PARA ROMS Y BIOS ==================== */
+    const DB_NAME = "simboxx_station_db";
+    const STORE_NAME = "roms";
+    const BIOS_STORE_NAME = "bios";
+
+    function openRomDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB no disponible"));
+        const req = indexedDB.open(DB_NAME, 2);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+          if (!db.objectStoreNames.contains(BIOS_STORE_NAME)) {
+            db.createObjectStore(BIOS_STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveRomsToDb(roms) {
+      try {
+        const db = await openRomDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          for (const r of roms) store.put(r);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function deleteRomFromDb(romId) {
+      try {
+        const db = await openRomDb();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(romId);
+      } catch (_) {}
+    }
+
+    async function loadRomsFromDb() {
+      try {
+        const db = await openRomDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const rows = Array.isArray(req.result) ? req.result : [];
+            resolve(rows.filter(r => STATION_SYSTEMS.includes(r.core)));
+          };
+          req.onerror = () => resolve([]);
+        });
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function saveNeogeoBiosToDb(buffer) {
+      try {
+        const db = await openRomDb();
+        const tx = db.transaction(BIOS_STORE_NAME, "readwrite");
+        tx.objectStore(BIOS_STORE_NAME).put({ id: "neogeo", buffer });
+      } catch (_) {}
+    }
+
+    async function loadNeogeoBiosFromDb() {
+      try {
+        const db = await openRomDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(BIOS_STORE_NAME, "readonly");
+          const req = tx.objectStore(BIOS_STORE_NAME).get("neogeo");
+          req.onsuccess = () => resolve(req.result && req.result.buffer ? req.result.buffer : null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    /* ==================== AUDIO ==================== */
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    let lastToneAt = 0;
+
+    function playTone(freq, duration, type = "square", delay = 0, vol = 0.12) {
+      if (state.muted || state.exitModalOpen) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const perfNow = performance.now();
+        if (delay === 0 && perfNow - lastToneAt < 32) return;
+        if (delay === 0) lastToneAt = perfNow;
+        const now = Math.max(audioCtx.currentTime, audioCtx.currentTime + delay);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (_) {}
+    }
+
+    function playBootDing() {
+      playTone(1046.5, 0.11, "square", 0.0, 0.14);
+      playTone(2093.0, 0.65, "square", 0.10, 0.14);
+    }
+
+    function playBlip() {
+      playTone(660, 0.06, "square", 0, 0.08);
+    }
+
+    function playConfirm() {
+      playTone(587.33, 0.07, "square", 0, 0.1);
+      playTone(880, 0.14, "square", 0.07, 0.1);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("lcd-toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 1800);
+    }
+
+    /* ==================== PANTALLA Y ENCENDIDO ==================== */
+    function mountLcd() {
+      const lcd = document.getElementById("lcd-container");
+      const slot = document.getElementById("lcd-slot-classic");
+      if (lcd && slot && lcd.parentElement !== slot) {
+        slot.appendChild(lcd);
+      }
+    }
+
+    function setGameFullscreenView(active) {
+      const lcd = document.getElementById("lcd-container");
+      if (active) {
+        lcd.classList.add("game-fullscreen");
+        if (lcd.requestFullscreen) lcd.requestFullscreen().catch(() => {});
+      } else {
+        lcd.classList.remove("game-fullscreen");
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    function updateShellSearchVisibility() {
+      const brandPill = document.getElementById("shell-brand-pill");
+      const shellSearch = document.getElementById("shell-search-bar");
+      if (!brandPill || !shellSearch) return;
+      if (state.powered && state.currentScreen === "station") {
+        brandPill.classList.add("hidden");
+        shellSearch.classList.remove("hidden");
+      } else {
+        shellSearch.classList.add("hidden");
+        brandPill.classList.remove("hidden");
+      }
+    }
+
+    function togglePower() {
+      ensureAudio();
+      state.powered = !state.powered;
+      const sw = document.getElementById("power-switch-classic");
+      const led = document.getElementById("led-classic");
+
+      if (state.powered) {
+        sw.classList.add("power-on");
+        led.classList.remove("led-off");
+        led.classList.add("led-on");
+        runBootSequence();
+      } else {
+        sw.classList.remove("power-on");
+        led.classList.remove("led-on");
+        led.classList.add("led-off");
+        stopDpadRepeat();
+        stopAllLoops();
+        closeNeogeoModals();
+        resetMultiplayerState();
+        destroyEmulatorInstance();
+        setGameFullscreenView(false);
+        closeSettingsScreen(false);
+        closeDeleteModal(false);
+        cancelExitGame();
+        switchScreen("off");
+      }
+    }
+
+    function runBootSequence() {
+      state.booting = true;
+      switchScreen("boot");
+
+      const logoBox = document.getElementById("boot-logo-box");
+      const brand = document.getElementById("boot-brand");
+      logoBox.style.transition = "none";
+      logoBox.classList.add("-translate-y-36");
+      brand.classList.remove("opacity-100");
+      brand.classList.add("opacity-0");
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          logoBox.style.transition = "transform 1.1s linear";
+          logoBox.classList.remove("-translate-y-36");
+        });
+      });
+
+      fetch(`${EJS_CDN_BASE}loader.js`, { mode: "no-cors", cache: "force-cache" }).catch(() => {});
+
+      setTimeout(() => {
+        if (!state.powered) return;
+        brand.classList.remove("opacity-0");
+        brand.classList.add("opacity-100");
+        playBootDing();
+      }, 1150);
+
+      setTimeout(() => {
+        if (!state.powered) return;
+        state.booting = false;
+        switchScreen("menu");
+        updateMenuHighlight();
+      }, 2100);
+    }
+
+    function switchScreen(name) {
+      state.currentScreen = name;
+      ["off", "boot", "menu", "station", "invaders", "snake", "emu"].forEach(id => {
+        document.getElementById("screen-" + id).classList.add("hidden");
+      });
+      document.getElementById("screen-" + name).classList.remove("hidden");
+      updateShellSearchVisibility();
+    }
+
+    function toggleMonochrome() {
+      state.monochrome = !state.monochrome;
+      syncSettingsUI();
+      saveUserSettings();
+      playBlip();
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      try {
+        if (window.EJS_emulator && typeof window.EJS_emulator.setVolume === "function") {
+          window.EJS_emulator.setVolume(state.muted ? 0 : 1);
+        }
+      } catch (_) {}
+      syncSettingsUI();
+      saveUserSettings();
+      playBlip();
+    }
+
+    function openSettingsScreen() {
+      if (!state.powered) {
+        showToast("ENCIENDE LA CONSOLA");
+        return;
+      }
+      state.settingsOpen = true;
+      syncSettingsUI();
+      document.getElementById("screen-settings").classList.remove("hidden");
+      playConfirm();
+    }
+
+    function closeSettingsScreen(withSound = true) {
+      state.settingsOpen = false;
+      document.getElementById("screen-settings").classList.add("hidden");
+      if (withSound) playBlip();
+    }
+
+    /* ==================== MENÚ Y ESTACIÓN ==================== */
+    const MENU_COUNT = 4;
+
+    function updateMenuHighlight() {
+      const items = document.querySelectorAll(".menu-item");
+      items.forEach((el, idx) => {
+        const title = el.querySelector(".pixel-font");
+        const cleanTitle = title.textContent.replace(/^▶\s*/, "");
+        if (idx === state.menuIndex) {
+          el.classList.add("bg-zinc-800", "text-[#dce3c8]", "border-zinc-800");
+          el.classList.remove("border-zinc-800/40");
+          title.textContent = "▶ " + cleanTitle;
+        } else {
+          el.classList.remove("bg-zinc-800", "text-[#dce3c8]", "border-zinc-800");
+          el.classList.add("border-zinc-800/40");
+          title.textContent = cleanTitle;
+        }
+      });
+    }
+
+    function selectMenuItem(idx) {
+      if (!state.powered || state.booting) return;
+      state.menuIndex = idx;
+      updateMenuHighlight();
+      launchSelectedCartridge();
+    }
+
+    function launchSelectedCartridge() {
+      playConfirm();
+      if (state.menuIndex === 0) startSpaceInvaders();
+      else if (state.menuIndex === 1) startSnakeGame();
+      else if (state.menuIndex === 2) openStationView(state.stationSystem);
+      else if (state.menuIndex === 3) openSettingsScreen();
+    }
+
+    function openStationView(sys = "arcade") {
+      setGameFullscreenView(false);
+      switchScreen("station");
+      setStationSystem(sys, false);
+    }
+
+    function setStationSystem(sys, playSound = true) {
+      if (!STATION_SYSTEMS.includes(sys)) sys = "arcade";
+      state.stationSystem = sys;
+      state.stationIndex = 0;
+      saveUserSettings();
+
+      const tabs = {
+        gb: "sys-tab-gb",
+        gbc: "sys-tab-gbc",
+        gba: "sys-tab-gba",
+        nes: "sys-tab-nes",
+        snes: "sys-tab-snes",
+        arcade: "sys-tab-arcade"
+      };
+      Object.entries(tabs).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (k === sys) {
+          el.className = "py-1 px-1 rounded border-2 border-sky-400 bg-sky-950/90 text-center";
+        } else {
+          el.className = "py-1 px-1 rounded border border-zinc-700 bg-zinc-900/70 text-center opacity-75";
+        }
+      });
+
+      renderStationList();
+      if (playSound) playBlip();
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function toggleStationSearchBox() {
+      const panel = document.getElementById("station-search-panel");
+      const lcdInput = document.getElementById("rom-search-input-lcd");
+      state.searchVisible = !state.searchVisible;
+      if (state.searchVisible) {
+        panel.classList.remove("hidden");
+        setTimeout(() => lcdInput.focus(), 50);
+      } else {
+        panel.classList.add("hidden");
+      }
+      playBlip();
+    }
+
+    function setRomSearchQuery(val) {
+      state.searchQuery = val || "";
+      state.stationIndex = 0;
+      const lcdInput = document.getElementById("rom-search-input-lcd");
+      const shellInput = document.getElementById("rom-search-input-shell");
+      if (lcdInput && lcdInput.value !== state.searchQuery) lcdInput.value = state.searchQuery;
+      if (shellInput && shellInput.value !== state.searchQuery) shellInput.value = state.searchQuery;
+      renderStationList();
+    }
+
+    function clearRomSearch() {
+      setRomSearchQuery("");
+      playBlip();
+    }
+
+    function getFilteredStationRoms() {
+      const q = normalizeText(state.searchQuery.trim());
+      return state.loadedRoms.filter(r => {
+        if (r.core !== state.stationSystem) return false;
+        if (!q) return true;
+        return normalizeText(r.name).includes(q);
+      });
+    }
+
+    let pendingDeleteRom = null;
+
+    function promptDeleteRom(rom) {
+      pendingDeleteRom = rom;
+      document.getElementById("delete-rom-name").textContent = rom.name;
+      document.getElementById("delete-rom-modal").classList.remove("hidden");
+      playBlip();
+    }
+
+    function closeDeleteModal(resetSwipe = true) {
+      pendingDeleteRom = null;
+      document.getElementById("delete-rom-modal").classList.add("hidden");
+      if (resetSwipe) renderStationList();
+    }
+
+    document.getElementById("btn-confirm-delete").addEventListener("click", async () => {
+      if (!pendingDeleteRom) return;
+      const targetId = pendingDeleteRom.id;
+      state.loadedRoms = state.loadedRoms.filter(r => r.id !== targetId);
+      await deleteRomFromDb(targetId);
+      closeDeleteModal(false);
+      renderStationList();
+      playConfirm();
+      showToast("ROM ELIMINADA");
+    });
+
+    document.getElementById("btn-cancel-delete").addEventListener("click", () => {
+      closeDeleteModal(true);
+      playBlip();
+    });
+
+    function renderStationList() {
+      const list = getFilteredStationRoms();
+      if (state.stationIndex >= list.length) state.stationIndex = 0;
+      const totalInSys = state.loadedRoms.filter(r => r.core === state.stationSystem).length;
+      const badgeText = state.searchQuery.trim()
+        ? `${list.length}/${totalInSys}`
+        : `${state.loadedRoms.length} ROMS`;
+      document.getElementById("station-count-badge").textContent = badgeText;
+
+      const container = document.getElementById("station-rom-list");
+      container.innerHTML = "";
+
+      if (list.length === 0) {
+        const isFiltered = state.searchQuery.trim().length > 0;
+        const emptyHint = state.stationSystem === "arcade"
+          ? "ZIPs de Neo Geo / MAME / FBNeo (mslug, kof, sf2)"
+          : `SIN ROMS EN ${state.stationSystem.toUpperCase()}`;
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-2 border border-dashed border-zinc-700 rounded">
+            <div class="pixel-font text-[6.5px] text-zinc-400 mb-1 leading-relaxed">
+              ${isFiltered ? "SIN COINCIDENCIAS" : emptyHint}
+            </div>
+            ${
+              isFiltered
+                ? `<button onclick="clearRomSearch()" class="mt-1 px-2.5 py-1 bg-sky-700 text-white rounded pixel-font text-[7px]">LIMPIAR FILTRO</button>`
+                : `<button onclick="triggerRomPicker()" class="mt-1 px-2.5 py-1 bg-emerald-700 text-white rounded pixel-font text-[7px]">+ CARGAR ROM / ZIP</button>`
+            }
+          </div>
+        `;
+        return;
+      }
+
+      let activeWrapperEl = null;
+
+      list.forEach((rom, idx) => {
+        const active = idx === state.stationIndex;
+        const wrapper = document.createElement("div");
+        wrapper.className = `relative overflow-hidden rounded border shrink-0 ${
+          active ? "border-amber-400" : "border-zinc-800"
+        }`;
+
+        const actionBg = document.createElement("div");
+        actionBg.className = "absolute inset-y-0 right-0 w-[68px] bg-rose-700 flex items-center justify-center";
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "w-full h-full pixel-font text-[7px] text-white font-bold";
+        delBtn.textContent = "BORRAR";
+        delBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          promptDeleteRom(rom);
+        };
+        actionBg.appendChild(delBtn);
+
+        const card = document.createElement("div");
+        card.className = `relative z-10 px-2 py-1.5 flex items-center justify-between transition-transform duration-150 ${
+          active ? "bg-amber-950 text-amber-200" : "bg-zinc-900 text-zinc-300"
+        }`;
+        const badgeLabel = rom.core === "arcade" ? (isNeoGeoRom(rom) ? "NG" : "ARC") : rom.core.toUpperCase();
+        card.innerHTML = `
+          <div class="truncate pr-2">
+            <span class="pixel-font text-[6.5px] bg-zinc-800 px-1 py-0.5 rounded mr-1.5">${badgeLabel}</span>
+            <span class="text-[10px] font-bold">${active ? "▶ " : ""}${escapeHtml(rom.name)}</span>
+          </div>
+          <span class="pixel-font text-[6.5px] text-amber-300 shrink-0">[A]</span>
+        `;
+
+        let startX = 0;
+        let startY = 0;
+        let currentX = 0;
+        let movedGesture = false;
+        let horizontalSwipe = false;
+        let pointerActive = false;
+
+        const onPointerDown = (e) => {
+          const pt = e.touches ? e.touches[0] : e;
+          pointerActive = true;
+          movedGesture = false;
+          horizontalSwipe = false;
+          startX = pt.clientX;
+          startY = pt.clientY;
+          currentX = 0;
+          card.style.transition = "none";
+        };
+
+        const onPointerMove = (e) => {
+          if (!pointerActive) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const rawDx = pt.clientX - startX;
+          const rawDy = pt.clientY - startY;
+
+          if (Math.abs(rawDx) > 8 || Math.abs(rawDy) > 8) {
+            movedGesture = true;
+          }
+
+          if (!horizontalSwipe && Math.abs(rawDx) > 10 && Math.abs(rawDx) > Math.abs(rawDy) * 1.3) {
+            horizontalSwipe = true;
+          }
+
+          if (horizontalSwipe) {
+            const dx = Math.min(0, Math.max(-68, rawDx));
+            currentX = dx;
+            card.style.transform = `translateX(${currentX}px)`;
+          }
+        };
+
+        const onPointerUp = () => {
+          if (!pointerActive) return;
+          pointerActive = false;
+          card.style.transition = "transform 150ms ease";
+
+          if (horizontalSwipe && currentX < -32) {
+            currentX = -68;
+            card.style.transform = "translateX(-68px)";
+            return;
+          }
+
+          currentX = 0;
+          card.style.transform = "translateX(0px)";
+
+          if (!movedGesture) {
+            state.stationIndex = idx;
+            renderStationList();
+            handleRomSelection(rom);
+          }
+        };
+
+        const onPointerCancel = () => {
+          pointerActive = false;
+          movedGesture = true;
+          currentX = 0;
+          card.style.transition = "transform 150ms ease";
+          card.style.transform = "translateX(0px)";
+        };
+
+        card.addEventListener("touchstart", onPointerDown, { passive: true });
+        card.addEventListener("touchmove", onPointerMove, { passive: true });
+        card.addEventListener("touchend", onPointerUp);
+        card.addEventListener("touchcancel", onPointerCancel);
+        card.addEventListener("mousedown", onPointerDown);
+        card.addEventListener("mousemove", onPointerMove);
+        card.addEventListener("mouseup", onPointerUp);
+        card.addEventListener("mouseleave", onPointerCancel);
+
+        wrapper.appendChild(actionBg);
+        wrapper.appendChild(card);
+        container.appendChild(wrapper);
+
+        if (active) activeWrapperEl = wrapper;
+      });
+
+      if (activeWrapperEl) {
+        requestAnimationFrame(() => {
+          activeWrapperEl.scrollIntoView({ behavior: "auto", block: "nearest" });
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function isAnyGameActive() {
+      return (
+        state.currentScreen === "emu" ||
+        state.currentScreen === "invaders" ||
+        state.currentScreen === "snake"
+      );
+    }
+
+    function requestExitGame() {
+      if (!state.powered) return;
+      if (!isAnyGameActive()) {
+        exitCurrentGame();
+        return;
+      }
+      state.exitModalOpen = true;
+      if (state.currentScreen === "invaders") inv.paused = true;
+      if (state.currentScreen === "snake") snake.paused = true;
+      document.getElementById("exit-game-modal").classList.remove("hidden");
+      playBlip();
+    }
+
+    function cancelExitGame() {
+      state.exitModalOpen = false;
+      document.getElementById("exit-game-modal").classList.add("hidden");
+      if (state.currentScreen === "invaders") inv.paused = false;
+      if (state.currentScreen === "snake") snake.paused = false;
+      playBlip();
+    }
+
+    function confirmExitGame() {
+      const wasExternalEmu = state.currentScreen === "emu";
+      state.exitModalOpen = false;
+      document.getElementById("exit-game-modal").classList.add("hidden");
+
+      if (wasExternalEmu) {
+        backFromEmulatorToStation();
+      } else {
+        exitCurrentGame();
+      }
+    }
+
+    function backFromEmulatorToStation() {
+      stopAllLoops();
+      resetMultiplayerState();
+      destroyEmulatorInstance();
+      setGameFullscreenView(false);
+      if (state.powered) {
+        switchScreen("station");
+        setStationSystem(state.stationSystem, false);
+        playBlip();
+      }
+    }
+
+    function exitCurrentGame() {
+      stopAllLoops();
+      resetMultiplayerState();
+      destroyEmulatorInstance();
+      setGameFullscreenView(false);
+      if (state.powered) {
+        switchScreen("menu");
+        updateMenuHighlight();
+        playBlip();
+      }
+    }
+
+    function stopAllLoops() {
+      invadersRunning = false;
+      snakeRunning = false;
+      stopChiptuneMusic();
+    }
+
+    /* ==================== MÚSICA CHIPTUNE ==================== */
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    const INVADERS_BGM = [
+      { f: 164.81, d: 0.14, t: "sawtooth" }, { f: 0, d: 0.06 },
+      { f: 146.83, d: 0.14, t: "sawtooth" }, { f: 0, d: 0.06 },
+      { f: 130.81, d: 0.14, t: "sawtooth" }, { f: 0, d: 0.06 },
+      { f: 123.47, d: 0.22, t: "sawtooth" }, { f: 0, d: 0.08 },
+      { f: 164.81, d: 0.14, t: "sawtooth" }, { f: 196.00, d: 0.14, t: "sawtooth" },
+      { f: 146.83, d: 0.14, t: "sawtooth" }, { f: 130.81, d: 0.22, t: "sawtooth" }
+    ];
+
+    const SNAKE_BGM = [
+      { f: 329.63, d: 0.14, t: "square" }, { f: 246.94, d: 0.10, t: "square" },
+      { f: 261.63, d: 0.10, t: "square" }, { f: 293.66, d: 0.14, t: "square" },
+      { f: 261.63, d: 0.10, t: "square" }, { f: 246.94, d: 0.10, t: "square" },
+      { f: 220.00, d: 0.16, t: "square" }, { f: 220.00, d: 0.10, t: "square" },
+      { f: 261.63, d: 0.10, t: "square" }, { f: 329.63, d: 0.16, t: "square" },
+      { f: 293.66, d: 0.10, t: "square" }, { f: 261.63, d: 0.10, t: "square" },
+      { f: 246.94, d: 0.20, t: "square" }, { f: 261.63, d: 0.10, t: "square" },
+      { f: 293.66, d: 0.14, t: "square" }, { f: 329.63, d: 0.16, t: "square" },
+      { f: 261.63, d: 0.14, t: "square" }, { f: 220.00, d: 0.20, t: "square" }
+    ];
+
+    function startChiptuneMusic(track, tempoMs = 190) {
+      stopChiptuneMusic();
+      bgmStep = 0;
+      bgmTimer = setInterval(() => {
+        if (!state.powered || state.muted || state.exitModalOpen) return;
+        if (state.currentScreen !== "invaders" && state.currentScreen !== "snake") {
+          stopChiptuneMusic();
+          return;
+        }
+        const note = track[bgmStep % track.length];
+        if (note && note.f > 0) {
+          playTone(note.f, note.d, note.t || "square", 0, 0.045);
+        }
+        bgmStep++;
+      }, tempoMs);
+    }
+
+    function stopChiptuneMusic() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    /* ==================== SPACE INVADERS ==================== */
+    let invadersRunning = false;
+    const invCanvas = document.getElementById("invaders-canvas");
+    const invCtx = invCanvas.getContext("2d");
+
+    let inv = {
+      playerX: 110,
+      lives: 3,
+      score: 0,
+      wave: 1,
+      paused: false,
+      gameOver: false,
+      bullets: [],
+      enemyBullets: [],
+      aliens: [],
+      shields: [],
+      ufo: null,
+      alienDir: 1,
+      moveTimer: 0,
+      stepToneIdx: 0,
+      shootCooldown: 0,
+      stars: []
+    };
+
+    function initInvadersWave(resetAll = false) {
+      if (resetAll) {
+        inv.score = 0;
+        inv.lives = 3;
+        inv.wave = 1;
+        inv.gameOver = false;
+        inv.paused = false;
+      }
+      inv.playerX = 110;
+      inv.bullets = [];
+      inv.enemyBullets = [];
+      inv.ufo = null;
+      inv.alienDir = 1;
+      inv.moveTimer = 0;
+      inv.aliens = [];
+
+      const rows = 4;
+      const cols = 7;
+      const types = [
+        { pts: 30, color: "#f43f5e" },
+        { pts: 20, color: "#38bdf8" },
+        { pts: 20, color: "#a855f7" },
+        { pts: 10, color: "#4ade80" }
+      ];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          inv.aliens.push({
+            x: 24 + c * 28,
+            y: 30 + r * 18,
+            w: 16,
+            h: 11,
+            row: r,
+            pts: types[r].pts,
+            color: types[r].color,
+            frame: 0
+          });
+        }
+      }
+
+      inv.shields = [36, 98, 160].map(sx => ({ x: sx, y: 158, w: 26, h: 10, hp: 6 }));
+      if (inv.stars.length === 0) {
+        for (let i = 0; i < 24; i++) {
+          inv.stars.push({ x: Math.random() * 240, y: Math.random() * 200, s: (i % 2) + 1 });
+        }
+      }
+    }
+
+    function startSpaceInvaders() {
+      setGameFullscreenView(false);
+      switchScreen("invaders");
+      initInvadersWave(true);
+      invadersRunning = true;
+      startChiptuneMusic(INVADERS_BGM, 210);
+      requestAnimationFrame(invadersLoop);
+    }
+
+    function invadersFire() {
+      if (inv.paused || inv.gameOver) return;
+      if (inv.shootCooldown > 0 || inv.bullets.length >= 2) return;
+      inv.bullets.push({ x: inv.playerX + 7, y: 174, w: 3, h: 7 });
+      inv.shootCooldown = 14;
+      playTone(980, 0.05, "square", 0, 0.11);
+      playTone(520, 0.06, "square", 0.04, 0.09);
+    }
+
+    function invadersLoop() {
+      if (!invadersRunning) return;
+      const rect = invCanvas.getBoundingClientRect();
+      if (invCanvas.width !== rect.width || invCanvas.height !== rect.height) {
+        invCanvas.width = rect.width || 240;
+        invCanvas.height = rect.height || 200;
+      }
+
+      const w = invCanvas.width;
+      const h = invCanvas.height;
+      const sx = w / 240;
+      const sy = h / 200;
+
+      if (!inv.paused && !inv.gameOver) {
+        const speed = 2.3;
+        if (state.pressedKeys.has("LEFT")) inv.playerX = Math.max(8, inv.playerX - speed);
+        if (state.pressedKeys.has("RIGHT")) inv.playerX = Math.min(216, inv.playerX + speed);
+        if (state.pressedKeys.has("A") || state.pressedKeys.has("B")) invadersFire();
+
+        if (inv.shootCooldown > 0) inv.shootCooldown--;
+
+        inv.bullets.forEach(b => b.y -= 4.4);
+        inv.bullets = inv.bullets.filter(b => b.y > 16);
+
+        inv.enemyBullets.forEach(eb => eb.y += 2.4 + inv.wave * 0.25);
+        inv.enemyBullets = inv.enemyBullets.filter(eb => eb.y < 205);
+
+        const stepDelay = Math.max(8, 34 - inv.wave * 3 - (28 - inv.aliens.length));
+        inv.moveTimer++;
+        if (inv.moveTimer >= stepDelay) {
+          inv.moveTimer = 0;
+          const marchFreqs = [130.81, 116.54, 103.83, 98.00];
+          playTone(marchFreqs[inv.stepToneIdx % 4], 0.06, "triangle", 0, 0.09);
+          inv.stepToneIdx++;
+
+          let hitEdge = false;
+          inv.aliens.forEach(a => {
+            a.x += inv.alienDir * (5 + inv.wave * 0.7);
+            a.frame = 1 - a.frame;
+            if (a.x <= 8 || a.x + a.w >= 232) hitEdge = true;
+          });
+
+          if (hitEdge) {
+            inv.alienDir *= -1;
+            inv.aliens.forEach(a => {
+              a.y += 8;
+              if (a.y + a.h >= 166) {
+                inv.gameOver = true;
+                playTone(140, 0.35, "sawtooth", 0, 0.16);
+              }
+            });
+          }
+
+          if (inv.aliens.length > 0 && Math.random() < 0.48) {
+            const shooter = inv.aliens[Math.floor(Math.random() * inv.aliens.length)];
+            inv.enemyBullets.push({ x: shooter.x + shooter.w / 2, y: shooter.y + shooter.h, w: 3, h: 6 });
+          }
+        }
+
+        if (!inv.ufo && Math.random() < 0.003) {
+          inv.ufo = { x: -24, y: 18, w: 22, h: 9, dir: 1 };
+        }
+        if (inv.ufo) {
+          inv.ufo.x += 1.4;
+          if (Math.floor(inv.ufo.x) % 12 === 0) playTone(740, 0.04, "sine", 0, 0.05);
+          if (inv.ufo.x > 250) inv.ufo = null;
+        }
+
+        inv.bullets.forEach(b => {
+          inv.aliens.forEach(a => {
+            if (b.x < a.x + a.w && b.x + b.w > a.x && b.y < a.y + a.h && b.y + b.h > a.y) {
+              a.dead = true;
+              b.y = -50;
+              inv.score += a.pts;
+              playTone(420, 0.06, "square", 0, 0.11);
+              playTone(680, 0.07, "square", 0.04, 0.10);
+            }
+          });
+          if (inv.ufo && b.x < inv.ufo.x + inv.ufo.w && b.x + b.w > inv.ufo.x && b.y < inv.ufo.y + inv.ufo.h && b.y + b.h > inv.ufo.y) {
+            inv.score += 100;
+            inv.ufo = null;
+            b.y = -50;
+            playConfirm();
+          }
+          inv.shields.forEach(sh => {
+            if (sh.hp > 0 && b.x < sh.x + sh.w && b.x + b.w > sh.x && b.y < sh.y + sh.h && b.y + b.h > sh.y) {
+              sh.hp--;
+              b.y = -50;
+            }
+          });
+        });
+
+        inv.aliens = inv.aliens.filter(a => !a.dead);
+
+        inv.enemyBullets.forEach(eb => {
+          inv.shields.forEach(sh => {
+            if (sh.hp > 0 && eb.x < sh.x + sh.w && eb.x + eb.w > sh.x && eb.y < sh.y + sh.h && eb.y + eb.h > sh.y) {
+              sh.hp--;
+              eb.y = 300;
+              playTone(180, 0.05, "sawtooth", 0, 0.08);
+            }
+          });
+          if (eb.x < inv.playerX + 16 && eb.x + eb.w > inv.playerX && eb.y < 188 && eb.y + eb.h > 178) {
+            eb.y = 300;
+            inv.lives--;
+            playTone(150, 0.18, "sawtooth", 0, 0.16);
+            playTone(95, 0.25, "sawtooth", 0.1, 0.16);
+            if (inv.lives <= 0) inv.gameOver = true;
+          }
+        });
+
+        if (inv.aliens.length === 0) {
+          inv.wave++;
+          playConfirm();
+          initInvadersWave(false);
+        }
+      }
+
+      invCtx.save();
+      invCtx.scale(sx, sy);
+      invCtx.fillStyle = "#070b14";
+      invCtx.fillRect(0, 0, 240, 200);
+
+      invCtx.fillStyle = "rgba(255,255,255,0.35)";
+      inv.stars.forEach(st => invCtx.fillRect(st.x, st.y, st.s, st.s));
+
+      invCtx.fillStyle = "#a3e635";
+      invCtx.font = "bold 8px monospace";
+      invCtx.fillText(`PTS:${String(inv.score).padStart(4, "0")}  OLEADA:${inv.wave}  ♥${inv.lives}`, 56, 11);
+      invCtx.fillStyle = "#1e293b";
+      invCtx.fillRect(0, 14, 240, 1);
+
+      if (inv.ufo) {
+        invCtx.fillStyle = "#fb7185";
+        invCtx.fillRect(inv.ufo.x + 4, inv.ufo.y, 14, 4);
+        invCtx.fillRect(inv.ufo.x, inv.ufo.y + 4, 22, 4);
+      }
+
+      inv.aliens.forEach(a => {
+        invCtx.fillStyle = a.color;
+        invCtx.fillRect(a.x + 3, a.y, a.w - 6, 3);
+        invCtx.fillRect(a.x + 1, a.y + 3, a.w - 2, 5);
+        invCtx.fillStyle = "#070b14";
+        invCtx.fillRect(a.x + 4, a.y + 4, 2, 2);
+        invCtx.fillRect(a.x + a.w - 6, a.y + 4, 2, 2);
+        invCtx.fillStyle = a.color;
+        if (a.frame === 0) {
+          invCtx.fillRect(a.x + 2, a.y + 8, 3, 3);
+          invCtx.fillRect(a.x + a.w - 5, a.y + 8, 3, 3);
+        } else {
+          invCtx.fillRect(a.x, a.y + 8, 3, 3);
+          invCtx.fillRect(a.x + a.w - 3, a.y + 8, 3, 3);
+        }
+      });
+
+      inv.shields.forEach(sh => {
+        if (sh.hp <= 0) return;
+        invCtx.fillStyle = sh.hp > 3 ? "#22c55e" : "#eab308";
+        invCtx.fillRect(sh.x, sh.y, sh.w, sh.h);
+      });
+
+      invCtx.fillStyle = "#38bdf8";
+      invCtx.fillRect(inv.playerX + 6, 175, 4, 4);
+      invCtx.fillRect(inv.playerX + 2, 179, 12, 4);
+      invCtx.fillRect(inv.playerX, 183, 16, 5);
+
+      invCtx.fillStyle = "#fef08a";
+      inv.bullets.forEach(b => invCtx.fillRect(b.x, b.y, b.w, b.h));
+      invCtx.fillStyle = "#f43f5e";
+      inv.enemyBullets.forEach(eb => invCtx.fillRect(eb.x, eb.y, eb.w, eb.h));
+
+      if (inv.paused && !state.exitModalOpen) {
+        invCtx.fillStyle = "rgba(0,0,0,0.75)";
+        invCtx.fillRect(45, 76, 150, 44);
+        invCtx.fillStyle = "#fde047";
+        invCtx.font = "bold 10px monospace";
+        invCtx.fillText("PAUSA - [START]", 72, 102);
+      }
+
+      if (inv.gameOver) {
+        invCtx.fillStyle = "rgba(0,0,0,0.82)";
+        invCtx.fillRect(30, 68, 180, 60);
+        invCtx.fillStyle = "#f43f5e";
+        invCtx.font = "bold 11px monospace";
+        invCtx.fillText("GAME OVER", 82, 88);
+        invCtx.fillStyle = "#e2e8f0";
+        invCtx.font = "bold 8px monospace";
+        invCtx.fillText("[A] REINTENTAR   [SELECT] MENÚ", 44, 110);
+      }
+
+      invCtx.restore();
+      requestAnimationFrame(invadersLoop);
+    }
+
+    /* ==================== SNAKE DX RETRO ==================== */
+    let snakeRunning = false;
+    const snakeCanvas = document.getElementById("snake-canvas");
+    const snakeCtx = snakeCanvas.getContext("2d");
+
+    let snake = {
+      cols: 20,
+      rows: 16,
+      body: [],
+      dir: { x: 1, y: 0 },
+      nextDir: { x: 1, y: 0 },
+      food: { x: 14, y: 8 },
+      bonus: null,
+      score: 0,
+      highScore: 0,
+      paused: false,
+      gameOver: false,
+      lastStep: 0,
+      eatenCount: 0
+    };
+
+    function spawnSnakeFood() {
+      let valid = false;
+      while (!valid) {
+        const fx = Math.floor(Math.random() * snake.cols);
+        const fy = Math.floor(Math.random() * snake.rows);
+        valid = !snake.body.some(seg => seg.x === fx && seg.y === fy);
+        if (valid) snake.food = { x: fx, y: fy };
+      }
+    }
+
+    function initSnakeGame() {
+      try {
+        snake.highScore = Number(localStorage.getItem("simboxx_snake_hi") || 0);
+      } catch (_) {}
+      snake.body = [
+        { x: 6, y: 8 },
+        { x: 5, y: 8 },
+        { x: 4, y: 8 }
+      ];
+      snake.dir = { x: 1, y: 0 };
+      snake.nextDir = { x: 1, y: 0 };
+      snake.score = 0;
+      snake.eatenCount = 0;
+      snake.bonus = null;
+      snake.paused = false;
+      snake.gameOver = false;
+      snake.lastStep = performance.now();
+      spawnSnakeFood();
+    }
+
+    function startSnakeGame() {
+      setGameFullscreenView(false);
+      switchScreen("snake");
+      initSnakeGame();
+      snakeRunning = true;
+      startChiptuneMusic(SNAKE_BGM, 185);
+      requestAnimationFrame(snakeLoop);
+    }
+
+    function setSnakeDirection(nx, ny) {
+      if (snake.paused || snake.gameOver) return;
+      if (nx === -snake.dir.x && ny === -snake.dir.y) return;
+      snake.nextDir = { x: nx, y: ny };
+    }
+
+    function snakeLoop(now) {
+      if (!snakeRunning) return;
+      const rect = snakeCanvas.getBoundingClientRect();
+      if (snakeCanvas.width !== rect.width || snakeCanvas.height !== rect.height) {
+        snakeCanvas.width = rect.width || 240;
+        snakeCanvas.height = rect.height || 200;
+      }
+
+      const stepMs = Math.max(75, 165 - snake.eatenCount * 4);
+
+      if (!snake.paused && !snake.gameOver && now - snake.lastStep >= stepMs) {
+        snake.lastStep = now;
+        snake.dir = { ...snake.nextDir };
+        const head = {
+          x: (snake.body[0].x + snake.dir.x + snake.cols) % snake.cols,
+          y: (snake.body[0].y + snake.dir.y + snake.rows) % snake.rows
+        };
+
+        if (snake.body.some(seg => seg.x === head.x && seg.y === head.y)) {
+          snake.gameOver = true;
+          playTone(190, 0.14, "sawtooth", 0, 0.15);
+          playTone(120, 0.28, "sawtooth", 0.12, 0.16);
+        } else {
+          snake.body.unshift(head);
+
+          if (head.x === snake.food.x && head.y === snake.food.y) {
+            snake.score += 10;
+            snake.eatenCount++;
+            playTone(587.33, 0.06, "square", 0, 0.12);
+            playTone(880.00, 0.09, "square", 0.05, 0.12);
+            spawnSnakeFood();
+
+            if (snake.eatenCount % 5 === 0) {
+              snake.bonus = {
+                x: Math.floor(Math.random() * snake.cols),
+                y: Math.floor(Math.random() * snake.rows),
+                ttl: 45
+              };
+            }
+          } else if (snake.bonus && head.x === snake.bonus.x && head.y === snake.bonus.y) {
+            snake.score += 40;
+            snake.bonus = null;
+            playConfirm();
+          } else {
+            snake.body.pop();
+            playTone(210, 0.02, "triangle", 0, 0.03);
+          }
+
+          if (snake.bonus) {
+            snake.bonus.ttl--;
+            if (snake.bonus.ttl <= 0) snake.bonus = null;
+          }
+
+          if (snake.score > snake.highScore) {
+            snake.highScore = snake.score;
+            try { localStorage.setItem("simboxx_snake_hi", String(snake.highScore)); } catch (_) {}
+          }
+        }
+      }
+
+      const w = snakeCanvas.width;
+      const h = snakeCanvas.height;
+      snakeCtx.fillStyle = "#9bbc0f";
+      snakeCtx.fillRect(0, 0, w, h);
+
+      const hudH = 18;
+      snakeCtx.fillStyle = "#0f380f";
+      snakeCtx.fillRect(0, hudH, w, 2);
+      snakeCtx.font = "bold 8px monospace";
+      snakeCtx.fillText(`PTS:${String(snake.score).padStart(4, "0")}  HI:${String(snake.highScore).padStart(4, "0")}`, 60, 12);
+
+      const cellW = Math.floor((w - 8) / snake.cols);
+      const cellH = Math.floor((h - hudH - 8) / snake.rows);
+      const offX = Math.floor((w - cellW * snake.cols) / 2);
+      const offY = hudH + Math.floor((h - hudH - cellH * snake.rows) / 2);
+
+      snakeCtx.strokeStyle = "#306230";
+      snakeCtx.strokeRect(offX - 1, offY - 1, cellW * snake.cols + 2, cellH * snake.rows + 2);
+
+      snakeCtx.fillStyle = "#0f380f";
+      const fx = offX + snake.food.x * cellW;
+      const fy = offY + snake.food.y * cellH;
+      snakeCtx.fillRect(fx + 2, fy + 2, cellW - 4, cellH - 4);
+
+      if (snake.bonus) {
+        snakeCtx.fillStyle = "#306230";
+        snakeCtx.fillRect(
+          offX + snake.bonus.x * cellW + 1,
+          offY + snake.bonus.y * cellH + 1,
+          cellW - 2,
+          cellH - 2
+        );
+      }
+
+      snake.body.forEach((seg, idx) => {
+        snakeCtx.fillStyle = idx === 0 ? "#0f380f" : "#306230";
+        snakeCtx.fillRect(
+          offX + seg.x * cellW + 1,
+          offY + seg.y * cellH + 1,
+          cellW - 2,
+          cellH - 2
+        );
+      });
+
+      if (snake.paused && !state.exitModalOpen) {
+        snakeCtx.fillStyle = "rgba(15, 56, 15, 0.88)";
+        snakeCtx.fillRect(w / 2 - 58, h / 2 - 18, 116, 36);
+        snakeCtx.fillStyle = "#9bbc0f";
+        snakeCtx.font = "bold 9px monospace";
+        snakeCtx.fillText("PAUSA [START]", w / 2 - 42, h / 2 + 3);
+      }
+
+      if (snake.gameOver) {
+        snakeCtx.fillStyle = "rgba(15, 56, 15, 0.92)";
+        snakeCtx.fillRect(w / 2 - 78, h / 2 - 26, 156, 52);
+        snakeCtx.fillStyle = "#9bbc0f";
+        snakeCtx.font = "bold 10px monospace";
+        snakeCtx.fillText("FIN DEL JUEGO", w / 2 - 46, h / 2 - 6);
+        snakeCtx.font = "bold 7.5px monospace";
+        snakeCtx.fillText("[A] OTRA VEZ  [SELECT] MENÚ", w / 2 - 68, h / 2 + 12);
+      }
+
+      requestAnimationFrame(snakeLoop);
+    }
+
+    /* ==================== LECTOR DE CARTUCHOS Y EMULADOR ==================== */
+    let emuErrorWatchdog = null;
+    let activeRomObjectUrl = null;
+    let activeBiosObjectUrl = null;
+
+    function destroyEmulatorInstance() {
+      if (emuErrorWatchdog) {
+        clearTimeout(emuErrorWatchdog);
+        emuErrorWatchdog = null;
+      }
+
+      try {
+        if (window.EJS_emulator) {
+          if (typeof window.EJS_emulator.pause === "function") window.EJS_emulator.pause(true);
+          if (typeof window.EJS_emulator.setVolume === "function") window.EJS_emulator.setVolume(0);
+          if (window.EJS_emulator.Module && window.EJS_emulator.Module.AL && window.EJS_emulator.Module.AL.currentCtx) {
+            try { window.EJS_emulator.Module.AL.currentCtx.audioCtx.close(); } catch (_) {}
+          }
+          if (typeof window.EJS_emulator.exit === "function") window.EJS_emulator.exit();
+        }
+      } catch (_) {}
+
+      const holder = document.getElementById("emu-holder");
+      if (holder) {
+        holder.querySelectorAll("iframe, video, audio, canvas").forEach(el => {
+          try {
+            if (typeof el.pause === "function") el.pause();
+            el.src = "";
+            el.remove();
+          } catch (_) {}
+        });
+        holder.innerHTML = "";
+      }
+
+      const oldScript = document.getElementById("ejs-loader-script");
+      if (oldScript) oldScript.remove();
+
+      if (activeRomObjectUrl) {
+        try { URL.revokeObjectURL(activeRomObjectUrl); } catch (_) {}
+        activeRomObjectUrl = null;
+      }
+
+      if (activeBiosObjectUrl) {
+        try { URL.revokeObjectURL(activeBiosObjectUrl); } catch (_) {}
+        activeBiosObjectUrl = null;
+      }
+
+      delete window.EJS_emulator;
+      delete window.EJS_player;
+      delete window.EJS_core;
+      delete window.EJS_gameUrl;
+      delete window.EJS_gameName;
+      delete window.EJS_biosUrl;
+      delete window.EJS_pathtodata;
+      delete window.EJS_startOnLoaded;
+      delete window.EJS_color;
+      delete window.EJS_onGameStart;
+    }
+
+    function detectCoreFromFile(filename, bytes) {
+      const lower = filename.toLowerCase();
+      if (lower.endsWith(".zip")) return "arcade";
+      if (lower.endsWith(".sfc") || lower.endsWith(".smc")) return "snes";
+      if (lower.endsWith(".nes")) return "nes";
+      if (lower.endsWith(".gba")) return "gba";
+      if (lower.endsWith(".gbc")) return "gbc";
+      if (bytes && bytes.length > 0x143) {
+        const flag = bytes[0x143];
+        if (flag === 0x80 || flag === 0xc0) return "gbc";
+      }
+      return "gb";
+    }
+
+    function mapToEjsCore(category, useFallback = false) {
+      if (category === "arcade") return useFallback ? "mame2003_plus" : "fbneo";
+      if (category === "snes") return useFallback ? "bsnes" : "snes9x";
+      if (category === "nes") return useFallback ? "nestopia" : "fceumm";
+      if (category === "gba") return useFallback ? "vba_next" : "mgba";
+      if (category === "gbc") return useFallback ? "sameboy" : "gambatte";
+      return useFallback ? "sameboy" : "gambatte";
+    }
+
+    function triggerRomPicker() {
+      document.getElementById("rom-file-input").click();
+    }
+
+    function setZipProgress(visible, pct = 0, fileLabel = "") {
+      const overlay = document.getElementById("zip-progress-overlay");
+      const bar = document.getElementById("zip-progress-bar");
+      const pctText = document.getElementById("zip-progress-pct");
+      const fileText = document.getElementById("zip-progress-file");
+      if (!overlay) return;
+
+      if (!visible) {
+        overlay.classList.add("hidden");
+        return;
+      }
+      overlay.classList.remove("hidden");
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      bar.style.width = `${clamped}%`;
+      pctText.textContent = `${clamped}%`;
+      if (fileLabel) fileText.textContent = fileLabel;
+    }
+
+    document.getElementById("rom-file-input").addEventListener("change", async function (e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const newlyAdded = [];
+      let biosUpdated = false;
+      const hasArchiveZip = files.some(f => {
+        const ln = f.name.toLowerCase();
+        const bn = ln.replace(/\.zip$/i, "").split("/").pop();
+        return ln.endsWith(".zip") && bn !== "neogeo";
+      });
+
+      if (hasArchiveZip) setZipProgress(true, 2, "Leyendo archivo ZIP...");
+
+      for (const file of files) {
+        const lower = file.name.toLowerCase();
+        const rawBaseName = file.name.replace(/\.zip$/i, "").split("/").pop();
+
+        if (lower.endsWith(".zip")) {
+          if (rawBaseName.toLowerCase() === "neogeo") {
+            const buf = await file.arrayBuffer();
+            state.neogeoBiosBuffer = buf;
+            await saveNeogeoBiosToDb(buf);
+            biosUpdated = true;
+            continue;
+          }
+
+          let innerConsoleEntries = [];
+          if (window.JSZip) {
+            try {
+              const zip = await JSZip.loadAsync(file);
+              innerConsoleEntries = Object.values(zip.files).filter(entry => {
+                if (entry.dir) return false;
+                const el = entry.name.toLowerCase();
+                return (
+                  el.endsWith(".gb") || el.endsWith(".gbc") || el.endsWith(".gba") ||
+                  el.endsWith(".nes") || el.endsWith(".sfc") || el.endsWith(".smc")
+                );
+              });
+            } catch (_) {
+              innerConsoleEntries = [];
+            }
+          }
+
+          if (innerConsoleEntries.length > 0) {
+            const totalEntries = innerConsoleEntries.length;
+            for (let i = 0; i < totalEntries; i++) {
+              const entry = innerConsoleEntries[i];
+              const cleanName = entry.name.split("/").pop().replace(/\.(gb|gbc|gba|nes|sfc|smc)$/i, "");
+              const pct = 10 + ((i + 1) / totalEntries) * 85;
+              setZipProgress(true, pct, `Extrayendo (${i + 1}/${totalEntries}): ${cleanName}`);
+
+              const buf = await entry.async("arraybuffer");
+              const bytes = new Uint8Array(buf);
+              const coreCat = detectCoreFromFile(entry.name, bytes);
+              newlyAdded.push({
+                id: `${coreCat}::${cleanName}::${buf.byteLength}`,
+                name: cleanName,
+                core: coreCat,
+                buffer: buf
+              });
+              if (i % 4 === 0) await new Promise(r => setTimeout(r, 0));
+            }
+          } else {
+            setZipProgress(true, 55, `Registrando Arcade: ${rawBaseName}`);
+            const buf = await file.arrayBuffer();
+            newlyAdded.push({
+              id: `arcade::${rawBaseName}::${buf.byteLength}`,
+              name: rawBaseName,
+              core: "arcade",
+              fileName: `${rawBaseName}.zip`,
+              buffer: buf
+            });
+          }
+        } else if (
+          lower.endsWith(".gb") || lower.endsWith(".gbc") || lower.endsWith(".gba") ||
+          lower.endsWith(".nes") || lower.endsWith(".sfc") || lower.endsWith(".smc")
+        ) {
+          const buf = await file.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          const cleanName = file.name.replace(/\.(gb|gbc|gba|nes|sfc|smc)$/i, "");
+          const coreCat = detectCoreFromFile(file.name, bytes);
+          newlyAdded.push({
+            id: `${coreCat}::${cleanName}::${buf.byteLength}`,
+            name: cleanName,
+            core: coreCat,
+            buffer: buf
+          });
+        }
+      }
+
+      e.target.value = "";
+
+      if (newlyAdded.length > 0) {
+        if (hasArchiveZip) setZipProgress(true, 98, "Guardando en caché...");
+        const byId = new Map(state.loadedRoms.map(r => [r.id, r]));
+        newlyAdded.forEach(r => byId.set(r.id, r));
+        state.loadedRoms = Array.from(byId.values());
+        await saveRomsToDb(newlyAdded);
+
+        if (hasArchiveZip) {
+          setZipProgress(true, 100, "¡Completado!");
+          await new Promise(r => setTimeout(r, 200));
+          setZipProgress(false);
+        }
+
+        if (state.powered) {
+          const hasInCurrentTab = newlyAdded.some(r => r.core === state.stationSystem);
+          const targetSys = hasInCurrentTab ? state.stationSystem : newlyAdded[0].core;
+          openStationView(targetSys);
+          renderStationList();
+          showToast(biosUpdated ? "ROMS + BIOS NEO GEO OK" : `CARGADAS ${newlyAdded.length} ROMS`);
+        }
+      } else {
+        setZipProgress(false);
+        if (biosUpdated) {
+          renderStationList();
+          showToast("BIOS NEOGEO.ZIP GUARDADA");
+        } else {
+          showToast("SIN ROMS VÁLIDAS");
+        }
+      }
+    });
+
+    function retryCurrentRom() {
+      if (state.currentRom) {
+        startRealEmulator(state.currentRom, true);
+      } else {
+        backFromEmulatorToStation();
+      }
+    }
+
+    function startRealEmulator(rom, useFallbackCore = false) {
+      stopDpadRepeat();
+      stopAllLoops();
+      destroyEmulatorInstance();
+      setGameFullscreenView(true);
+      switchScreen("emu");
+      updateMultiBadge();
+
+      state.currentRom = rom;
+      const coreToUse = mapToEjsCore(rom.core, useFallbackCore);
+
+      const overlay = document.getElementById("emu-status-overlay");
+      const holder = document.getElementById("emu-holder");
+      overlay.classList.add("hidden");
+      holder.innerHTML = `<div id="game" class="w-full h-full"></div>`;
+
+      const mime = rom.core === "arcade" ? "application/zip" : "application/octet-stream";
+      const blob = new Blob([rom.buffer], { type: mime });
+      activeRomObjectUrl = URL.createObjectURL(blob);
+
+      window.EJS_player = "#game";
+      window.EJS_core = coreToUse;
+      window.EJS_gameUrl = activeRomObjectUrl;
+      window.EJS_gameName = rom.fileName || rom.name;
+      window.EJS_pathtodata = EJS_CDN_BASE;
+      window.EJS_startOnLoaded = true;
+      window.EJS_color = "#0e9aa7";
+
+      if (rom.core === "arcade" && state.neogeoBiosBuffer) {
+        const biosBlob = new Blob([state.neogeoBiosBuffer], { type: "application/zip" });
+        activeBiosObjectUrl = URL.createObjectURL(biosBlob);
+        window.EJS_biosUrl = activeBiosObjectUrl;
+      }
+
+      window.EJS_onGameStart = () => {
+        if (emuErrorWatchdog) {
+          clearTimeout(emuErrorWatchdog);
+          emuErrorWatchdog = null;
+        }
+        overlay.classList.add("hidden");
+        if (state.multiplayer.active && state.multiplayer.role === "P1") {
+          announceCurrentRoom();
+        }
+        try {
+          if (state.muted && window.EJS_emulator && typeof window.EJS_emulator.setVolume === "function") {
+            window.EJS_emulator.setVolume(0);
+          }
+        } catch (_) {}
+      };
+
+      emuErrorWatchdog = setTimeout(() => {
+        const text = holder.innerText || "";
+        if (/error downloading|failed to fetch|wasm|bios/i.test(text) || !holder.querySelector("canvas")) {
+          if (!useFallbackCore) {
+            startRealEmulator(rom, true);
+          } else {
+            setGameFullscreenView(false);
+            overlay.classList.remove("hidden");
+            document.getElementById("emu-status-msg").textContent =
+              rom.core === "arcade"
+                ? "No se pudo arrancar la ROM arcade. Verifica que el .zip coincida con FBNeo/MAME y que neogeo.zip esté cargado si es Neo Geo."
+                : "No se pudo descargar el núcleo desde el CDN. Reintenta o vuelve a la lista.";
+          }
+        }
+      }, 9500);
+
+      const script = document.createElement("script");
+      script.id = "ejs-loader-script";
+      script.src = `${EJS_CDN_BASE}loader.js`;
+      script.onerror = () => {
+        if (emuErrorWatchdog) clearTimeout(emuErrorWatchdog);
+        setGameFullscreenView(false);
+        overlay.classList.remove("hidden");
+        document.getElementById("emu-status-msg").textContent =
+          "Sin conexión a internet para descargar el núcleo web. Reintenta o vuelve a la lista.";
+      };
+      document.body.appendChild(script);
+    }
+
+    /* ==================== CONTROLES + CRUCETA CONTINUA ==================== */
+    const KEY_TO_KEYBOARD = {
+      UP: "ArrowUp",
+      DOWN: "ArrowDown",
+      LEFT: "ArrowLeft",
+      RIGHT: "ArrowRight",
+      A: "x",
+      B: "z",
+      START: "Enter",
+      SELECT: "Shift",
+      L: "q",
+      R: "e"
+    };
+
+    let dpadRepeatTimeout = null;
+    let dpadRepeatInterval = null;
+    let dpadRepeatKey = null;
+
+    function stopDpadRepeat() {
+      if (dpadRepeatTimeout) {
+        clearTimeout(dpadRepeatTimeout);
+        dpadRepeatTimeout = null;
+      }
+      if (dpadRepeatInterval) {
+        clearInterval(dpadRepeatInterval);
+        dpadRepeatInterval = null;
+      }
+      dpadRepeatKey = null;
+    }
+
+    function stepStationList(direction) {
+      if (state.currentScreen !== "station" || state.settingsOpen || state.exitModalOpen) {
+        stopDpadRepeat();
+        return;
+      }
+      const list = getFilteredStationRoms();
+      if (list.length === 0) return;
+
+      if (direction === "UP") {
+        state.stationIndex = (state.stationIndex - 1 + list.length) % list.length;
+      } else if (direction === "DOWN") {
+        state.stationIndex = (state.stationIndex + 1) % list.length;
+      }
+      renderStationList();
+      playBlip();
+    }
+
+    function startDpadRepeat(direction) {
+      if (dpadRepeatKey === direction) return;
+      stopDpadRepeat();
+      dpadRepeatKey = direction;
+      dpadRepeatTimeout = setTimeout(() => {
+        dpadRepeatInterval = setInterval(() => {
+          if (!state.pressedKeys.has(direction) || state.currentScreen !== "station") {
+            stopDpadRepeat();
+            return;
+          }
+          stepStationList(direction);
+        }, 75);
+      }, 320);
+    }
+
+    function pressVirtualKey(key) {
+      if (!state.powered) return;
+      state.pressedKeys.add(key);
+
+      if (state.exitModalOpen) {
+        if (key === "A" || key === "START") confirmExitGame();
+        else if (key === "B") cancelExitGame();
+        return;
+      }
+
+      if (state.currentScreen === "emu") {
+        if (state.multiplayer.active && state.multiplayer.role === "P2") {
+          sendNetMessage({ type: "P2_INPUT", roomId: state.multiplayer.roomId, key, pressed: true });
+        } else if (KEY_TO_KEYBOARD[key]) {
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: KEY_TO_KEYBOARD[key] }));
+        }
+      }
+
+      if (
+        state.pressedKeys.has("A") &&
+        state.pressedKeys.has("B") &&
+        state.pressedKeys.has("SELECT")
+      ) {
+        state.pressedKeys.clear();
+        if (state.settingsOpen) closeSettingsScreen();
+        else openSettingsScreen();
+        return;
+      }
+
+      if (state.settingsOpen) {
+        if (key === "B") closeSettingsScreen();
+        return;
+      }
+
+      if (state.booting) return;
+
+      if (state.currentScreen === "menu") {
+        if (key === "UP") {
+          state.menuIndex = (state.menuIndex + MENU_COUNT - 1) % MENU_COUNT;
+          updateMenuHighlight();
+          playBlip();
+        } else if (key === "DOWN") {
+          state.menuIndex = (state.menuIndex + 1) % MENU_COUNT;
+          updateMenuHighlight();
+          playBlip();
+        } else if (key === "A" || key === "START") {
+          launchSelectedCartridge();
+        }
+      } else if (state.currentScreen === "station") {
+        const list = getFilteredStationRoms();
+        if (key === "LEFT" || key === "RIGHT") {
+          const curIdx = Math.max(0, STATION_SYSTEMS.indexOf(state.stationSystem));
+          const delta = key === "RIGHT" ? 1 : -1;
+          const nextIdx = (curIdx + delta + STATION_SYSTEMS.length) % STATION_SYSTEMS.length;
+          setStationSystem(STATION_SYSTEMS[nextIdx]);
+        } else if (key === "UP" || key === "DOWN") {
+          stepStationList(key);
+          startDpadRepeat(key);
+        } else if ((key === "A" || key === "START") && list[state.stationIndex]) {
+          playConfirm();
+          handleRomSelection(list[state.stationIndex]);
+        } else if (key === "B") {
+          exitCurrentGame();
+        }
+      } else if (state.currentScreen === "invaders") {
+        if (inv.gameOver) {
+          if (key === "A" || key === "START") startSpaceInvaders();
+          if (key === "SELECT" || key === "B") requestExitGame();
+          return;
+        }
+        if (key === "A" || key === "B") invadersFire();
+        if (key === "START") {
+          inv.paused = !inv.paused;
+          playBlip();
+        }
+        if (key === "SELECT") requestExitGame();
+      } else if (state.currentScreen === "snake") {
+        if (snake.gameOver) {
+          if (key === "A" || key === "START") startSnakeGame();
+          if (key === "SELECT" || key === "B") requestExitGame();
+          return;
+        }
+        if (key === "UP") { setSnakeDirection(0, -1); playBlip(); }
+        if (key === "DOWN") { setSnakeDirection(0, 1); playBlip(); }
+        if (key === "LEFT") { setSnakeDirection(-1, 0); playBlip(); }
+        if (key === "RIGHT") { setSnakeDirection(1, 0); playBlip(); }
+        if (key === "START") {
+          snake.paused = !snake.paused;
+          playBlip();
+        }
+        if (key === "SELECT") requestExitGame();
+      }
+    }
+
+    function releaseVirtualKey(key) {
+      state.pressedKeys.delete(key);
+      if (key === dpadRepeatKey) {
+        stopDpadRepeat();
+      }
+      if (state.currentScreen === "emu") {
+        if (state.multiplayer.active && state.multiplayer.role === "P2") {
+          sendNetMessage({ type: "P2_INPUT", roomId: state.multiplayer.roomId, key, pressed: false });
+        } else if (KEY_TO_KEYBOARD[key]) {
+          window.dispatchEvent(new KeyboardEvent("keyup", { key: KEY_TO_KEYBOARD[key] }));
+        }
+      }
+    }
+
+    document.querySelectorAll("[data-key]").forEach(btn => {
+      const key = btn.getAttribute("data-key");
+
+      const onDown = (e) => {
+        e.preventDefault();
+        btn.classList.add("pressed");
+        pressVirtualKey(key);
+      };
+      const onUp = (e) => {
+        e.preventDefault();
+        btn.classList.remove("pressed");
+        releaseVirtualKey(key);
+      };
+
+      btn.addEventListener("touchstart", onDown, { passive: false });
+      btn.addEventListener("touchend", onUp, { passive: false });
+      btn.addEventListener("touchcancel", onUp, { passive: false });
+      btn.addEventListener("mousedown", onDown);
+      btn.addEventListener("mouseup", onUp);
+      btn.addEventListener("mouseleave", onUp);
+    });
+
+    const PHYSICAL_KEY_MAP = {
+      ArrowUp: "UP", w: "UP", W: "UP",
+      ArrowDown: "DOWN", s: "DOWN", S: "DOWN",
+      ArrowLeft: "LEFT", a: "LEFT", A: "LEFT",
+      ArrowRight: "RIGHT", d: "RIGHT", D: "RIGHT",
+      x: "A", X: "A", k: "A",
+      z: "B", Z: "B", j: "B",
+      Enter: "START",
+      Shift: "SELECT",
+      q: "L", Q: "L",
+      e: "R", E: "R"
+    };
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) {
+        return;
+      }
+      const mapped = PHYSICAL_KEY_MAP[e.key];
+      if (mapped && !e.repeat) pressVirtualKey(mapped);
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const mapped = PHYSICAL_KEY_MAP[e.key];
+      if (mapped) releaseVirtualKey(mapped);
+    });
+
+    window.addEventListener("blur", () => {
+      stopDpadRepeat();
+      state.pressedKeys.clear();
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && state.currentScreen !== "emu") {
+        document.getElementById("lcd-container").classList.remove("game-fullscreen");
+      }
+    });
+
+    window.onload = async function () {
+      loadUserSettings();
+      mountLcd();
+      syncSettingsUI();
+      initMultiplayerChannel();
+      state.loadedRoms = await loadRomsFromDb();
+      state.neogeoBiosBuffer = await loadNeogeoBiosFromDb();
+    };
+  </script>
+</body>
+</html>
