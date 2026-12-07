@@ -13,7 +13,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     * {
@@ -21,12 +21,14 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
 
     input[type="text"], input[type="search"], input[type="password"], input[type="url"] {
       user-select: text !important;
       -webkit-user-select: text !important;
+      touch-action: auto;
     }
 
     html, body {
@@ -40,6 +42,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overscroll-behavior: none;
     }
 
     .pixel-font {
@@ -54,6 +57,7 @@
       display: flex;
       flex-direction: column;
       position: relative;
+      contain: layout style;
     }
 
     .shell-surface {
@@ -70,13 +74,15 @@
       border: 2px solid rgba(0,0,0,0.6);
       cursor: pointer;
       position: relative;
+      touch-action: none;
     }
     .power-switch-knob {
       width: 24px;
       height: 14px;
       background: #52525b;
       border-radius: 999px;
-      transition: transform 0.18s ease;
+      transition: transform 0.14s ease;
+      will-change: transform;
     }
     .power-on .power-switch-knob {
       transform: translateX(24px);
@@ -87,6 +93,8 @@
       position: relative;
       background: #3f463c;
       overflow: hidden;
+      contain: layout style paint;
+      transform: translateZ(0);
     }
 
     #lcd-container.game-fullscreen {
@@ -96,6 +104,12 @@
       height: 100dvh !important;
       z-index: 90 !important;
       border-radius: 0 !important;
+      box-shadow: none !important;
+      border: 0 !important;
+    }
+
+    #lcd-container.game-fullscreen.mono-filter {
+      filter: none !important;
     }
 
     #lcd-container.game-fullscreen::after {
@@ -122,6 +136,11 @@
     .led-on {
       background: #ff2a2a;
       box-shadow: 0 0 8px #ff2a2a;
+    }
+
+    [data-key], .ipod-center-btn, .ipod-wheel-btn, #ipod-wheel {
+      touch-action: none;
+      will-change: transform;
     }
 
     .dpad-btn {
@@ -167,31 +186,107 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    #station-rom-list {
+    #station-rom-list, #store-rom-list, #different-links-list, #ipod-playlist-list, #menu-list, #settings-main-panel, #bgm-slot-list {
       touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
 
     .arcade-stroke-label {
       text-shadow: -2px -2px 0 #09090b, 2px -2px 0 #09090b, -2px 2px 0 #09090b, 2px 2px 0 #09090b, 0 3px 0 #09090b;
     }
 
-    /* ==================== MODO IPOD PORTÁTIL ==================== */
+    /* ==================== MODO IPOD CLÁSICO / TEMAS ==================== */
     .ipod-shell {
       background: linear-gradient(160deg, #f4f4f5 0%, #d4d4d8 65%, #a1a1aa 100%);
       box-shadow: inset 2px 2px 8px rgba(255, 255, 255, 0.85), inset -2px -3px 8px rgba(0, 0, 0, 0.25), 0 14px 32px rgba(0, 0, 0, 0.75);
+      color: #27272a;
     }
-
     .ipod-clickwheel {
       background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e4e4e7 68%, #cbd5e1 100%);
       box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.9), 0 6px 14px rgba(0, 0, 0, 0.45);
+      color: #3f3f46;
     }
-
     .ipod-center-btn {
       background: linear-gradient(145deg, #e4e4e7, #f4f4f5);
       box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.9), 0 2px 5px rgba(0, 0, 0, 0.35);
+      color: #27272a;
     }
+
+    .ipod-theme-black .ipod-shell {
+      background: linear-gradient(160deg, #3f3f46 0%, #27272a 65%, #18181b 100%);
+      box-shadow: inset 2px 2px 6px rgba(255, 255, 255, 0.14), inset -2px -3px 8px rgba(0, 0, 0, 0.65), 0 14px 32px rgba(0, 0, 0, 0.85);
+      color: #e4e4e7;
+    }
+    .ipod-theme-black .ipod-clickwheel {
+      background: radial-gradient(circle at 35% 30%, #3f3f46 0%, #27272a 72%, #18181b 100%);
+      box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.65);
+      color: #e4e4e7;
+    }
+    .ipod-theme-black .ipod-center-btn {
+      background: linear-gradient(145deg, #18181b, #27272a);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.1), 0 2px 5px rgba(0, 0, 0, 0.6);
+      color: #e4e4e7;
+    }
+
+    .ipod-theme-u2 .ipod-shell {
+      background: linear-gradient(160deg, #3f3f46 0%, #27272a 65%, #18181b 100%);
+      box-shadow: inset 2px 2px 6px rgba(255, 255, 255, 0.14), inset -2px -3px 8px rgba(0, 0, 0, 0.65), 0 14px 32px rgba(0, 0, 0, 0.85);
+      color: #e4e4e7;
+    }
+    .ipod-theme-u2 .ipod-clickwheel {
+      background: radial-gradient(circle at 35% 30%, #ef4444 0%, #dc2626 70%, #991b1b 100%);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25), 0 6px 14px rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+    }
+    .ipod-theme-u2 .ipod-center-btn {
+      background: linear-gradient(145deg, #09090b, #27272a);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.75);
+      color: #f4f4f5;
+    }
+
     .ipod-center-btn:active, .ipod-center-btn.pressed {
       transform: scale(0.96);
+    }
+
+    .classic-ipod-screen {
+      background: #ffffff;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
+    }
+    .classic-ipod-topbar {
+      background: linear-gradient(180deg, #f3f4f6 0%, #d1d5db 48%, #9ca3af 52%, #cbd5e1 100%);
+      border-bottom: 1px solid #6b7280;
+      color: #111827;
+    }
+    .classic-ipod-active-row {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .classic-ipod-playing-row {
+      background: #eff6ff;
+      border-left: 3px solid #2563eb;
+    }
+    .classic-ipod-right-pane {
+      background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+      box-shadow: inset 4px 0 8px rgba(0, 0, 0, 0.28);
+    }
+    .classic-ipod-modal-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 50%, #cbd5e1 52%, #e2e8f0 100%);
+      color: #111827;
+      border: 1.5px solid #374151;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.35), inset 0 1px 0 #ffffff;
+    }
+    .classic-ipod-modal-btn.active {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 52%, #1d4ed8 100%);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1.5px #1d4ed8, 0 2px 6px rgba(37, 99, 235, 0.6);
+    }
+
+    #ipod-vis-stage {
+      touch-action: pan-y;
     }
 
     @keyframes eqBarBounce {
@@ -201,14 +296,15 @@
     .eq-bar {
       transform-origin: bottom;
       animation: eqBarBounce 0.55s ease-in-out infinite;
+      will-change: transform;
     }
   </style>
 </head>
 <body>
 
   <input type="file" id="rom-file-input" accept=".gb,.gbc,.gba,.nes,.sfc,.smc,.zip,*/*" multiple class="hidden" />
-  <input type="file" id="bgm-file-input" accept="audio/*,*/*" multiple class="hidden" />
-  <input type="file" id="ipod-file-input" accept="audio/*,*/*" multiple class="hidden" />
+  <input type="file" id="bgm-file-input" accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac,.webm,*/*" multiple class="hidden" />
+  <input type="file" id="ipod-file-input" accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac,.webm,*/*" multiple class="hidden" />
 
   <div id="console-wrapper" class="p-2 sm:p-3">
     <!-- CARCASA CLÁSICA SIMBOXX -->
@@ -300,47 +396,39 @@
       </div>
     </div>
 
-    <!-- CARCASA MODO IPOD (AL ABRIR EL REPRODUCTOR DE MÚSICA) -->
-    <div id="shell-ipod" class="hidden ipod-shell w-full h-full rounded-[28px] p-4 flex flex-col justify-between relative border-2 border-zinc-400/70">
-      <div class="flex items-center justify-between px-1 pt-0.5">
-        <button type="button" onclick="exitIpodToStation()" class="px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white pixel-font text-[6.5px] border border-white/20">
-          ◀ CONSOLAS
-        </button>
-        <span class="text-[9px] font-black tracking-widest uppercase text-zinc-600">SIMBOXX POD</span>
-        <button type="button" onclick="triggerIpodMusicPicker()" class="px-2.5 py-1 rounded-full bg-orange-600 hover:bg-orange-500 text-white pixel-font text-[6.5px] border border-orange-300/30">
-          + MÚSICA
-        </button>
-      </div>
-
-      <!-- Pantalla del iPod (LCD montado aquí) -->
-      <div class="bg-zinc-900 rounded-2xl p-2.5 border-2 border-zinc-700 shadow-inner">
-        <div id="lcd-slot-ipod" class="w-full aspect-[10/9] rounded-md overflow-hidden relative"></div>
-      </div>
-
-      <!-- Rueda táctil / Clickwheel del iPod -->
-      <div class="flex-1 flex flex-col items-center justify-center py-1">
-        <div id="ipod-wheel" class="ipod-clickwheel relative w-44 h-44 rounded-full flex items-center justify-center border border-zinc-400/60 select-none">
-          <button type="button" onclick="ipodMenuAction()" class="ipod-wheel-btn absolute top-2.5 left-1/2 -translate-x-1/2 pixel-font text-[7px] font-extrabold text-zinc-700 hover:text-zinc-950 px-2 py-0.5">
-            MENU
-          </button>
-          <button type="button" onclick="ipodNextTrack()" class="ipod-wheel-btn absolute right-2 top-1/2 -translate-y-1/2 text-zinc-700 hover:text-zinc-950 font-black text-xs px-1.5 py-1" title="Siguiente">
-            ▶▶|
-          </button>
-          <button type="button" onclick="ipodPrevTrack()" class="ipod-wheel-btn absolute left-2 top-1/2 -translate-y-1/2 text-zinc-700 hover:text-zinc-950 font-black text-xs px-1.5 py-1" title="Reiniciar / Anterior">
-            |◀◀
-          </button>
-          <button id="ipod-wheel-play-btn" type="button" onclick="ipodHandlePlayButtonClick()" class="ipod-wheel-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 text-zinc-700 hover:text-zinc-950 font-black text-[10px] px-2 py-0.5" title="Play/Pausa (2x cambia portada/efecto)">
-            ▶/❚❚
-          </button>
-
-          <button type="button" onclick="ipodSelectAction()" class="ipod-center-btn w-16 h-16 rounded-full border border-zinc-400/70 flex items-center justify-center z-10">
-            <span class="pixel-font text-[6.5px] text-zinc-700">OK</span>
-          </button>
+    <!-- CARCASA MODO IPOD CLÁSICO -->
+    <div id="shell-ipod" class="hidden w-full h-full">
+      <div class="ipod-shell w-full h-full rounded-[28px] p-4 flex flex-col justify-between relative border-2 border-zinc-500/50">
+        <div class="flex items-center justify-center px-1 pt-0.5">
+          <span class="text-[9.5px] font-black tracking-widest uppercase opacity-85">SIMBOXX POD</span>
         </div>
-        <div class="mt-2 flex items-center gap-2.5 text-[7.5px] font-bold text-zinc-600">
-          <span id="ipod-wheel-hint">GIRA: VOLUMEN • 2X PLAY: PORTADA/FX</span>
-          <span>•</span>
-          <button type="button" onclick="exitIpodToStation()" class="underline text-zinc-800 font-extrabold">SALIR</button>
+
+        <div class="bg-zinc-950 rounded-2xl p-2 border-[3px] border-black shadow-inner">
+          <div id="lcd-slot-ipod" class="w-full aspect-[10/9] rounded-md overflow-hidden relative"></div>
+        </div>
+
+        <div class="flex-1 flex flex-col items-center justify-center py-1">
+          <div id="ipod-wheel" class="ipod-clickwheel relative w-44 h-44 rounded-full flex items-center justify-center border border-black/25 select-none">
+            <button id="ipod-wheel-menu-btn" type="button" class="ipod-wheel-btn absolute top-2.5 left-1/2 -translate-x-1/2 pixel-font text-[7px] font-extrabold opacity-80 hover:opacity-100 px-2 py-0.5" title="Menú (mantén 5s para borrar canción)">
+              MENU
+            </button>
+            <button type="button" onclick="ipodNextTrack()" class="ipod-wheel-btn absolute right-2 top-1/2 -translate-y-1/2 font-black text-xs px-1.5 py-1 opacity-80 hover:opacity-100" title="Siguiente">
+              ▶▶|
+            </button>
+            <button type="button" onclick="ipodPrevTrack()" class="ipod-wheel-btn absolute left-2 top-1/2 -translate-y-1/2 font-black text-xs px-1.5 py-1 opacity-80 hover:opacity-100" title="Reiniciar / Anterior">
+              |◀◀
+            </button>
+            <button id="ipod-wheel-play-btn" type="button" onclick="ipodHandlePlayButtonClick()" class="ipod-wheel-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 font-black text-[10px] px-2 py-0.5 opacity-80 hover:opacity-100" title="Play/Pausa (2x cambia portada/efecto)">
+              ▶/❚❚
+            </button>
+
+            <button type="button" onclick="ipodSelectAction()" class="ipod-center-btn w-16 h-16 rounded-full border border-black/30 flex items-center justify-center z-10">
+              <span class="pixel-font text-[6.5px]">OK</span>
+            </button>
+          </div>
+          <div class="mt-2 flex items-center gap-2 text-[7.5px] font-bold opacity-75">
+            <span id="ipod-wheel-hint">GIRA: MENÚ/VOL • MENU 5S: BORRAR</span>
+          </div>
         </div>
       </div>
     </div>
@@ -359,7 +447,7 @@
 
     <!-- 2. BOOTLOADER -->
     <div id="screen-boot" class="hidden w-full h-full bg-[#e8ebd8] flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      <div id="boot-logo-box" class="flex flex-col items-center transition-transform duration-1000 ease-linear -translate-y-36">
+      <div id="boot-logo-box" class="flex flex-col items-center transition-transform duration-1000 ease-linear -translate-y-36" style="will-change: transform;">
         <div id="boot-retrosbx" class="font-black italic text-2xl sm:text-3xl tracking-tight">
           <span class="text-blue-700">R</span><span class="text-green-600">e</span><span class="text-pink-600">t</span><span class="text-red-600">r</span><span class="text-amber-500">o</span><span class="text-blue-700">S</span><span class="text-green-600">B</span><span class="text-pink-600">X</span>
         </div>
@@ -374,7 +462,8 @@
       <div class="flex items-center justify-between border-b-2 border-zinc-800 pb-1 gap-1 shrink-0">
         <span class="pixel-font text-[7.5px] font-bold text-zinc-800">SIMBOXX OS v1.0.04</span>
         <div class="flex items-center gap-1">
-          <span id="bgm-track-badge" class="pixel-font text-[6px] bg-emerald-900 text-lime-200 px-1.5 py-0.5 rounded max-w-[105px] truncate">♪ WII BGM</span>
+          <button type="button" id="bgm-track-badge" onclick="cycleWiiBgmTrack(1)" title="Cambiar / apagar música de fondo"
+            class="pixel-font text-[6px] bg-emerald-900 hover:bg-emerald-800 text-lime-200 px-1.5 py-0.5 rounded max-w-[115px] truncate cursor-pointer">♪ APAGADA</button>
           <span id="os-mode-badge" class="pixel-font text-[7px] bg-zinc-800 text-[#dce3c8] px-1.5 py-0.5 rounded">COLOR</span>
         </div>
       </div>
@@ -414,7 +503,7 @@
       </div>
 
       <div class="border-t border-zinc-800/40 pt-1 flex items-center justify-between text-[7px] font-bold text-zinc-700 shrink-0">
-        <span>[SEL+◀/▶] FONDO • [M]</span>
+        <span>[SEL+◀/▶] MÚSICA/OFF • [M]</span>
         <span>[A] ENTRAR</span>
       </div>
     </div>
@@ -445,7 +534,7 @@
       <!-- SUBVISTA 1: CARRUSEL DE CONSOLAS + REPRODUCTOR IPOD -->
       <div id="station-view-carousel" class="flex-1 flex flex-col items-center justify-between py-1 min-h-0">
         <div id="carousel-card" onclick="openConsoleHub(state.stationSystem)"
-          class="w-full flex-1 rounded-lg overflow-hidden border border-white/15 cursor-pointer relative flex flex-col items-center justify-between p-2 transition-colors">
+          class="w-full flex-1 rounded-lg overflow-hidden border border-white/15 cursor-pointer relative flex flex-col items-center justify-between p-2">
         </div>
 
         <div class="w-full flex items-center justify-between gap-1 pt-1 shrink-0">
@@ -552,95 +641,209 @@
           Preparando paquete...
         </div>
         <div class="w-full max-w-[230px] h-3.5 bg-zinc-800 rounded border border-emerald-500/50 overflow-hidden p-0.5 mb-1.5">
-          <div id="zip-progress-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 0%"></div>
+          <div id="zip-progress-bar" class="h-full bg-emerald-500" style="width: 0%"></div>
         </div>
         <div id="zip-progress-pct" class="pixel-font text-[9px] text-white">0%</div>
       </div>
     </div>
 
-    <!-- 3C. REPRODUCTOR IPOD INDEPENDIENTE -->
-    <div id="screen-ipod" class="hidden w-full h-full bg-gradient-to-b from-slate-900 via-zinc-900 to-black text-zinc-100 flex flex-col justify-between p-2 relative">
-      <div class="flex items-center justify-between border-b border-orange-400/30 pb-1 gap-1 shrink-0">
-        <button id="ipod-top-left-btn" type="button" onclick="ipodMenuAction()" class="pixel-font text-[6px] bg-zinc-800 hover:bg-zinc-700 text-zinc-100 px-1.5 py-0.5 rounded border border-white/15">
-          ◀ CONSOLAS
+    <!-- 3C. REPRODUCTOR IPOD CLÁSICO -->
+    <div id="screen-ipod" class="hidden w-full h-full classic-ipod-screen flex flex-col justify-between relative overflow-hidden">
+      <div class="classic-ipod-topbar px-2 py-1 flex items-center justify-between gap-1 shrink-0">
+        <button id="ipod-top-left-btn" type="button" onclick="ipodMenuAction()"
+          class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-black/10 hover:bg-black/20 text-zinc-900 flex items-center gap-0.5">
+          <span>◀</span><span id="ipod-top-left-label">Menu</span>
         </button>
-        <span id="ipod-header-title" class="pixel-font text-[6.5px] text-orange-400 truncate">SIMBOXX IPOD</span>
-        <span id="ipod-track-count-badge" class="pixel-font text-[5.5px] bg-zinc-800 text-orange-300 px-1.5 py-0.5 rounded">0 PISTAS</span>
+        <span id="ipod-header-title" class="text-[10px] font-extrabold tracking-tight text-zinc-900 truncate">SimboxxPod</span>
+        <div class="flex items-center gap-1 shrink-0">
+          <span id="ipod-track-count-badge" class="text-[8px] font-bold px-1 py-0.2 rounded bg-black/10 text-zinc-800">0/0</span>
+          <div class="w-5 h-2.5 border border-zinc-800 rounded-[2px] p-[1px] flex items-center relative bg-white/80">
+            <div class="w-full h-full bg-emerald-600 rounded-[1px]"></div>
+            <div class="w-[2px] h-1 bg-zinc-800 rounded-r-[1px] -mr-[3px]"></div>
+          </div>
+        </div>
       </div>
 
-      <!-- SUBVISTA IPOD 0: AÑADIR MÚSICA (cuando no hay pistas) -->
-      <div id="ipod-view-add" class="hidden flex-1 flex flex-col items-center justify-center text-center py-2 px-2 min-h-0">
-        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center border border-orange-300/40 mb-2 shadow">
+      <!-- SUBVISTA 0: MENÚ PRINCIPAL DIVISOR ESTILO IPOD -->
+      <div id="ipod-view-menu" class="flex-1 flex min-h-0 relative">
+        <div class="w-[54%] bg-white flex flex-col py-0.5 border-r border-zinc-300">
+          <div data-ipod-menu="0" onclick="selectIpodRootMenu(0)"
+            class="ipod-root-item px-2 py-1.5 flex items-center justify-between text-[10.5px] font-bold cursor-pointer classic-ipod-active-row">
+            <span class="truncate">Portadas / FX</span>
+            <span class="text-xs font-black">›</span>
+          </div>
+          <div data-ipod-menu="1" onclick="selectIpodRootMenu(1)"
+            class="ipod-root-item px-2 py-1.5 flex items-center justify-between text-[10.5px] font-bold cursor-pointer text-zinc-900 hover:bg-zinc-100">
+            <span class="truncate">Música</span>
+            <span class="text-xs font-black text-zinc-500">›</span>
+          </div>
+          <div data-ipod-menu="2" onclick="selectIpodRootMenu(2)"
+            class="ipod-root-item px-2 py-1.5 flex items-center justify-between text-[10.5px] font-bold cursor-pointer text-zinc-900 hover:bg-zinc-100">
+            <span class="truncate">Añadir Música</span>
+            <span class="text-xs font-black text-zinc-500">›</span>
+          </div>
+          <div data-ipod-menu="3" onclick="selectIpodRootMenu(3)"
+            class="ipod-root-item px-2 py-1.5 flex items-center justify-between text-[10.5px] font-bold cursor-pointer text-zinc-900 hover:bg-zinc-100">
+            <span class="truncate">Ajustes iPod</span>
+            <span class="text-xs font-black text-zinc-500">›</span>
+          </div>
+          <div data-ipod-menu="4" onclick="selectIpodRootMenu(4)"
+            class="ipod-root-item px-2 py-1.5 flex items-center justify-between text-[10.5px] font-bold cursor-pointer text-zinc-900 hover:bg-zinc-100">
+            <span class="truncate">Consolas</span>
+            <span class="text-xs font-black text-zinc-500">›</span>
+          </div>
+        </div>
+
+        <div id="ipod-menu-preview" class="w-[46%] classic-ipod-right-pane flex flex-col items-center justify-center p-2 text-center text-white">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-800 border-2 border-white/70 shadow-md flex items-center justify-center mb-1.5">
+            <span id="ipod-preview-emoji" class="text-2xl">💿</span>
+          </div>
+          <div id="ipod-preview-title" class="text-[10px] font-extrabold leading-tight drop-shadow">Portadas & FX</div>
+          <div id="ipod-preview-sub" class="text-[8px] text-white/85 mt-0.5 leading-snug">Gira el círculo para moverte</div>
+        </div>
+      </div>
+
+      <!-- Subvista Añadir Música / Listas -->
+      <div id="ipod-view-add" class="hidden flex-1 flex flex-col items-center justify-center text-center py-2 px-3 bg-white min-h-0">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center border border-blue-300 mb-1.5 shadow">
           <span class="text-xl">🎵</span>
         </div>
-        <div class="pixel-font text-[7px] text-orange-300 mb-1">AÑADIR MÚSICA</div>
-        <p class="text-[9px] text-zinc-300 leading-snug mb-3">
-          Selecciona tus canciones para ver la lista y reproducir con la rueda.
+        <div class="text-[11px] font-extrabold text-zinc-900 mb-0.5">Añadir Canciones y Listas</div>
+        <p class="text-[8.5px] text-zinc-600 leading-snug mb-2">
+          Carga canciones de tu equipo, crea listas o mantén MENU 5s en una canción para borrar.
         </p>
-        <button type="button" onclick="triggerIpodMusicPicker()" class="px-3 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white pixel-font text-[6.5px] border border-orange-300/40">
-          + AÑADIR MÚSICA [A]
-        </button>
-      </div>
-
-      <!-- SUBVISTA IPOD 1: LISTA DE REPRODUCCIÓN ESTILO IPOD -->
-      <div id="ipod-view-library" class="hidden flex-1 flex flex-col justify-between py-1 min-h-0">
-        <div class="flex items-center justify-between text-[8px] text-zinc-400 px-1 shrink-0">
-          <span>Lista de Reproducción</span>
-          <span class="pixel-font text-[5.5px] text-orange-300">RUEDA / ▲▼ • [A] PLAY</span>
-        </div>
-
-        <div id="ipod-playlist-list" class="flex-1 flex flex-col gap-1 overflow-y-auto no-scrollbar my-1 py-4"></div>
-
-        <div class="flex items-center justify-between gap-1 shrink-0">
-          <button type="button" onclick="triggerIpodMusicPicker()" class="flex-1 py-1 rounded bg-orange-600 hover:bg-orange-500 pixel-font text-[6px] text-white">+ AÑADIR</button>
-          <button type="button" onclick="exitIpodToStation()" class="py-1 px-2 rounded bg-zinc-800 hover:bg-zinc-700 pixel-font text-[6px] text-zinc-200">◀ CONSOLAS</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="triggerIpodMusicPicker()" class="classic-ipod-modal-btn active px-2.5 py-1 rounded text-[9px] font-extrabold">
+            + Añadir Música
+          </button>
+          <button type="button" onclick="openIpodPlaylistCreator()" class="classic-ipod-modal-btn px-2.5 py-1 rounded text-[9px] font-bold">
+            + Nueva Lista
+          </button>
         </div>
       </div>
 
-      <!-- SUBVISTA IPOD 2: REPRODUCIENDO CANCIÓN (PORTADA + EFECTOS AL RITMO + VOLUMEN) -->
-      <div id="ipod-view-player" class="hidden flex-1 flex flex-col justify-between py-1 min-h-0">
-        <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg p-1.5 shrink-0">
-          <div id="ipod-cover-frame" class="w-11 h-11 rounded-md overflow-hidden bg-gradient-to-br from-orange-500 via-amber-500 to-rose-600 flex items-center justify-center shrink-0 border border-white/25 relative">
+      <!-- Subvista Biblioteca + Listas -->
+      <div id="ipod-view-library" class="hidden flex-1 flex flex-col justify-between py-1 px-1.5 bg-white min-h-0">
+        <div class="flex items-center justify-between gap-1 shrink-0 border-b border-zinc-200 pb-1">
+          <div id="ipod-playlists-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[185px]"></div>
+          <button type="button" onclick="openIpodPlaylistCreator()" class="px-1.5 py-0.5 rounded bg-zinc-200 hover:bg-zinc-300 border border-zinc-400 text-[8px] font-extrabold text-zinc-900 shrink-0">
+            + Lista
+          </button>
+        </div>
+
+        <div id="ipod-playlist-list" class="flex-1 flex flex-col gap-0.5 overflow-y-auto no-scrollbar my-1 py-2"></div>
+
+        <div class="flex items-center justify-between gap-1 pt-0.5 border-t border-zinc-200 shrink-0">
+          <button type="button" onclick="triggerIpodMusicPicker()" class="flex-1 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[8.5px] font-extrabold">+ Añadir Música</button>
+          <button type="button" onclick="setIpodSubView('menu')" class="py-1 px-2 rounded bg-zinc-200 hover:bg-zinc-300 text-zinc-900 text-[8.5px] font-bold">Menú</button>
+        </div>
+      </div>
+
+      <!-- Subvista Reproductor Ahora Sonando -->
+      <div id="ipod-view-player" class="hidden flex-1 flex flex-col justify-between py-1 px-1.5 bg-zinc-950 text-white min-h-0">
+        <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-md p-1 shrink-0">
+          <div id="ipod-cover-frame" class="w-10 h-10 rounded overflow-hidden bg-gradient-to-br from-blue-500 via-sky-500 to-indigo-700 flex items-center justify-center shrink-0 border border-white/30 relative">
             <img id="ipod-cover-img" alt="Portada" class="hidden w-full h-full object-cover" />
-            <span id="ipod-cover-fallback" class="text-lg">🎧</span>
+            <span id="ipod-cover-fallback" class="text-base">🎧</span>
           </div>
 
           <div class="min-w-0 flex-1">
             <div id="ipod-track-title" class="text-[10px] font-extrabold text-white truncate">Pista</div>
             <div class="flex items-center justify-between gap-1 mt-0.5">
-              <span id="ipod-track-status" class="pixel-font text-[5.5px] text-orange-300 truncate">REPRODUCIENDO</span>
-              <span id="ipod-vol-badge" class="pixel-font text-[5.5px] bg-zinc-800 text-amber-300 px-1 py-0.5 rounded shrink-0">VOL 85%</span>
+              <span id="ipod-track-status" class="text-[7.5px] font-bold text-sky-300 truncate">REPRODUCIENDO</span>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" onclick="adjustIpodVolumeByDelta(-0.08)" class="px-1 py-0.2 rounded bg-zinc-800 hover:bg-zinc-700 text-[8px] font-bold text-amber-300" title="Bajar volumen">-</button>
+                <span id="ipod-vol-badge" class="text-[7.5px] font-bold bg-zinc-800 text-amber-300 px-1 py-0.2 rounded">VOL 85%</span>
+                <button type="button" onclick="adjustIpodVolumeByDelta(0.08)" class="px-1 py-0.2 rounded bg-zinc-800 hover:bg-zinc-700 text-[8px] font-bold text-amber-300" title="Subir volumen">+</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="flex-1 my-1 rounded-lg bg-black/65 border border-orange-500/25 px-2 py-1 flex flex-col justify-between min-h-0">
-          <div class="flex items-center justify-between text-[7.5px] text-zinc-400">
-            <span id="ipod-fx-label" class="pixel-font text-[5.5px] text-orange-300">FX 1: ONDAS</span>
-            <span id="ipod-time-label" class="font-mono text-[8px] text-zinc-300">00:00 / 00:00</span>
+        <div id="ipod-vis-stage" class="flex-1 my-1 rounded bg-black/80 border border-white/15 px-2 py-1 flex flex-col justify-between min-h-0 relative overflow-hidden">
+          <div class="flex items-center justify-between text-[7.5px] text-zinc-300 shrink-0 z-10">
+            <span id="ipod-fx-label" class="text-[7.5px] font-bold text-sky-300 truncate">FX 1/5: ONDAS • ◀SWIPE▶</span>
+            <span id="ipod-time-label" class="font-mono text-[8px] text-zinc-200 shrink-0">00:00 / 00:00</span>
           </div>
 
-          <canvas id="ipod-wave-canvas" class="w-full flex-1 block min-h-[30px]"></canvas>
+          <canvas id="ipod-wave-canvas" class="w-full flex-1 block min-h-[28px]"></canvas>
 
-          <div id="ipod-eq-bars" class="h-3.5 flex items-end justify-between gap-1 px-1 pt-0.5">
-            <div class="eq-bar flex-1 h-full bg-orange-400 rounded-t" style="animation-delay:0s"></div>
-            <div class="eq-bar flex-1 h-full bg-amber-300 rounded-t" style="animation-delay:0.12s"></div>
-            <div class="eq-bar flex-1 h-full bg-orange-500 rounded-t" style="animation-delay:0.24s"></div>
-            <div class="eq-bar flex-1 h-full bg-rose-400 rounded-t" style="animation-delay:0.08s"></div>
-            <div class="eq-bar flex-1 h-full bg-amber-400 rounded-t" style="animation-delay:0.2s"></div>
-            <div class="eq-bar flex-1 h-full bg-orange-400 rounded-t" style="animation-delay:0.3s"></div>
-            <div class="eq-bar flex-1 h-full bg-amber-300 rounded-t" style="animation-delay:0.16s"></div>
-            <div class="eq-bar flex-1 h-full bg-orange-500 rounded-t" style="animation-delay:0.28s"></div>
-            <div class="eq-bar flex-1 h-full bg-rose-400 rounded-t" style="animation-delay:0.04s"></div>
-            <div class="eq-bar flex-1 h-full bg-amber-400 rounded-t" style="animation-delay:0.18s"></div>
+          <div id="ipod-full-cover-stage" class="hidden flex-1 w-full flex flex-col items-center justify-center py-0.5 min-h-0 z-10">
+            <div id="ipod-big-cover-box" class="w-16 h-16 rounded-lg overflow-hidden bg-gradient-to-br from-blue-500 via-sky-500 to-indigo-700 border-2 border-white/50 flex items-center justify-center shadow-lg">
+              <img id="ipod-big-cover-img" alt="Portada completa" class="hidden w-full h-full object-cover" />
+              <span id="ipod-big-cover-fallback" class="text-2xl">💿</span>
+            </div>
+            <span class="text-[7.5px] font-bold text-sky-200 mt-1">PORTADA • SWIPE PARA FX</span>
+          </div>
+
+          <div id="ipod-eq-bars" class="h-2.5 flex items-end justify-between gap-1 px-1 pt-0.5 shrink-0">
+            <div class="eq-bar flex-1 h-full bg-sky-400 rounded-t" style="animation-delay:0s"></div>
+            <div class="eq-bar flex-1 h-full bg-blue-300 rounded-t" style="animation-delay:0.12s"></div>
+            <div class="eq-bar flex-1 h-full bg-indigo-400 rounded-t" style="animation-delay:0.24s"></div>
+            <div class="eq-bar flex-1 h-full bg-cyan-300 rounded-t" style="animation-delay:0.08s"></div>
+            <div class="eq-bar flex-1 h-full bg-sky-400 rounded-t" style="animation-delay:0.2s"></div>
+            <div class="eq-bar flex-1 h-full bg-blue-400 rounded-t" style="animation-delay:0.3s"></div>
+            <div class="eq-bar flex-1 h-full bg-cyan-400 rounded-t" style="animation-delay:0.16s"></div>
+            <div class="eq-bar flex-1 h-full bg-indigo-400 rounded-t" style="animation-delay:0.28s"></div>
           </div>
         </div>
 
         <div class="flex items-center justify-between gap-1 shrink-0">
-          <button type="button" onclick="ipodPrevTrack()" class="flex-1 py-1 rounded bg-zinc-800 hover:bg-zinc-700 pixel-font text-[6px] text-zinc-200">|◀◀</button>
-          <button type="button" onclick="ipodHandlePlayButtonClick()" class="flex-1 py-1 rounded bg-orange-600 hover:bg-orange-500 pixel-font text-[6px] text-white">▶ / ❚❚</button>
-          <button type="button" onclick="ipodNextTrack()" class="flex-1 py-1 rounded bg-zinc-800 hover:bg-zinc-700 pixel-font text-[6px] text-zinc-200">▶▶|</button>
-          <button type="button" onclick="ipodBackToPlaylist()" class="py-1 px-2 rounded bg-zinc-800 hover:bg-zinc-700 pixel-font text-[6px] text-orange-300">MENU</button>
+          <button type="button" onclick="ipodPrevTrack()" class="flex-1 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[8.5px] font-bold text-zinc-200">|◀◀</button>
+          <button type="button" onclick="ipodHandlePlayButtonClick()" class="flex-1 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-[8.5px] font-extrabold text-white">▶ / ❚❚</button>
+          <button type="button" onclick="ipodNextTrack()" class="flex-1 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[8.5px] font-bold text-zinc-200">▶▶|</button>
+          <button type="button" onclick="setIpodSubView('menu')" class="py-0.5 px-2 rounded bg-zinc-800 hover:bg-zinc-700 text-[8.5px] font-bold text-sky-300">Menú</button>
+        </div>
+      </div>
+
+      <!-- Modal al ir a Consolas con música reproduciendo -->
+      <div id="ipod-bg-music-modal" class="hidden absolute inset-0 bg-black/85 z-40 flex items-center justify-center p-2.5">
+        <div class="w-full max-w-[250px] bg-zinc-100 border-2 border-zinc-700 rounded-lg p-3 text-center text-zinc-900 shadow-xl">
+          <div class="text-[10.5px] font-extrabold text-zinc-900 mb-1">Música reproduciendo</div>
+          <p class="text-[8.5px] text-zinc-700 leading-snug mb-2.5">
+            ¿Deseas cerrar la música o reproducir en segundo plano en las consolas?
+          </p>
+          <div class="flex flex-col gap-1.5">
+            <button type="button" onclick="chooseBackgroundMusicMode(true)" class="classic-ipod-modal-btn active w-full py-1 rounded text-[9px] font-extrabold">
+              Segundo plano
+            </button>
+            <button type="button" onclick="chooseBackgroundMusicMode(false)" class="classic-ipod-modal-btn w-full py-1 rounded text-[9px] font-bold">
+              Cerrar música
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector estilo iPod clásico (Tema de carcasa) -->
+      <div id="ipod-theme-modal" class="hidden absolute inset-0 bg-zinc-700/95 z-40 flex flex-col justify-center gap-1.5 p-3">
+        <button type="button" data-theme-choice="silver" onclick="applyIpodDeviceTheme('silver')"
+          class="ipod-theme-choice classic-ipod-modal-btn py-1.5 px-3 rounded-lg text-[10px] font-extrabold text-center">
+          Plata Clásico
+        </button>
+        <button type="button" data-theme-choice="black" onclick="applyIpodDeviceTheme('black')"
+          class="ipod-theme-choice classic-ipod-modal-btn py-1.5 px-3 rounded-lg text-[10px] font-extrabold text-center">
+          Negro Oscuro
+        </button>
+        <button type="button" data-theme-choice="u2" onclick="applyIpodDeviceTheme('u2')"
+          class="ipod-theme-choice classic-ipod-modal-btn py-1.5 px-3 rounded-lg text-[10px] font-extrabold text-center">
+          Edición Roja / U2
+        </button>
+        <button type="button" data-theme-choice="cancel" onclick="closeIpodThemeModal()"
+          class="ipod-theme-choice classic-ipod-modal-btn py-1.5 px-3 rounded-lg text-[10px] font-extrabold text-center">
+          Cancelar
+        </button>
+      </div>
+
+      <!-- Modal Crear Lista en iPod -->
+      <div id="ipod-create-list-modal" class="hidden absolute inset-0 bg-black/85 z-40 flex items-center justify-center p-2.5">
+        <div class="w-full max-w-[245px] bg-zinc-100 border-2 border-zinc-700 rounded-lg p-3 text-center text-zinc-900 shadow-xl">
+          <div class="text-[10.5px] font-extrabold text-zinc-900 mb-2">Nueva Lista</div>
+          <input id="ipod-new-list-input" type="text" maxlength="20" placeholder="Nombre de lista..."
+            class="w-full px-2 py-1 rounded bg-white border border-zinc-400 text-[10px] text-zinc-900 mb-2.5 focus:outline-none focus:border-blue-600" />
+          <div class="flex items-center justify-center gap-2">
+            <button type="button" onclick="confirmCreateIpodPlaylist()" class="classic-ipod-modal-btn active flex-1 py-1 rounded text-[9px] font-extrabold">Crear</button>
+            <button type="button" onclick="closeIpodPlaylistCreator()" class="classic-ipod-modal-btn flex-1 py-1 rounded text-[9px] font-bold">Cancelar</button>
+          </div>
         </div>
       </div>
     </div>
@@ -672,10 +875,10 @@
       </div>
     </div>
 
-    <!-- Modal de confirmación al deslizar para eliminar ROM -->
+    <!-- Modal de confirmación para eliminar ROM o Canción -->
     <div id="delete-rom-modal" class="hidden absolute inset-0 bg-black/90 z-50 flex items-center justify-center p-3">
       <div class="w-full max-w-[260px] bg-zinc-900 border-2 border-zinc-600 rounded-lg p-3 text-center text-zinc-100">
-        <div class="pixel-font text-[8px] text-rose-400 mb-1.5">¿ELIMINAR ROM?</div>
+        <div id="delete-modal-title" class="pixel-font text-[8px] text-rose-400 mb-1.5">¿ELIMINAR ROM?</div>
         <p id="delete-rom-name" class="text-[11px] font-bold text-white truncate mb-3"></p>
         <div class="flex items-center justify-center gap-4">
           <button id="btn-confirm-delete" type="button" aria-label="Sí, eliminar"
@@ -766,7 +969,7 @@
       </div>
     </div>
 
-    <!-- 7. CONFIGURACIÓN (MISMA INTERFAZ QUE MENÚ PRINCIPAL + CONTROL CON BOTONES) -->
+    <!-- 7. CONFIGURACIÓN -->
     <div id="screen-settings" class="hidden absolute inset-0 bg-[#dce3c8] text-zinc-900 p-2.5 flex flex-col justify-between z-40">
       <div class="flex items-center justify-between border-b-2 border-zinc-800 pb-1 gap-1 shrink-0">
         <span id="settings-header-title" class="pixel-font text-[7.5px] font-bold text-zinc-800 truncate">CONFIGURACIÓN</span>
@@ -815,7 +1018,7 @@
         </div>
       </div>
 
-      <!-- Subpanel: Música de fondo (máximo 3 canciones, estilo Wii) -->
+      <!-- Subpanel: Música de fondo -->
       <div id="settings-bgm-panel" class="hidden flex-1 flex flex-col justify-between my-1 min-h-0">
         <div class="flex items-center justify-between pt-0.5 shrink-0">
           <span class="text-[8.5px] font-extrabold text-zinc-800">Música de fondo (Máx 3)</span>
@@ -828,7 +1031,7 @@
 
         <div class="flex items-center justify-between gap-1 shrink-0">
           <button type="button" onclick="cycleWiiBgmTrack(1)" class="py-1 px-2 rounded border border-zinc-800 bg-zinc-800/10 hover:bg-zinc-800/20 pixel-font text-[6px] text-zinc-900">
-            CAMBIAR [SEL+◀/▶]
+            SIGUIENTE / OFF [M]
           </button>
           <button type="button" onclick="closeBackgroundMusicPanel()" class="flex-1 py-1 rounded bg-zinc-800 hover:bg-zinc-700 pixel-font text-[6px] text-[#dce3c8]">
             ◀ CONFIG [B]
@@ -842,7 +1045,7 @@
       </div>
     </div>
 
-    <div id="lcd-toast" class="hidden absolute top-2 left-1/2 -translate-x-1/2 bg-zinc-900/90 text-white pixel-font text-[7px] px-2.5 py-1 rounded border border-white/20 z-40 whitespace-nowrap">
+    <div id="lcd-toast" class="hidden absolute top-2 left-1/2 -translate-x-1/2 bg-zinc-900/95 text-white pixel-font text-[6.5px] px-2.5 py-1 rounded border border-white/25 z-50 whitespace-nowrap">
       GUARDADO OK
     </div>
   </div>
@@ -851,6 +1054,7 @@
     const OS_VERSION = "1.0.04";
     const SETTINGS_STORAGE_KEY = "simboxx_user_settings_v1_0_04";
     const LINKS_STORAGE_KEY = "simboxx_custom_links_v1_0_04";
+    const IPOD_PLAYLISTS_KEY = "simboxx_ipod_playlists_v1_0_04";
     const EJS_CDN_BASE = "https://cdn.emulatorjs.org/stable/data/";
     const MAX_WII_BGM_TRACKS = 3;
 
@@ -945,15 +1149,24 @@
       settingsIndex: 0,
       settingsBgmPanelOpen: false,
       bgmListIndex: 0,
-      ipodSubView: "add",
+      ipodSubView: "menu",
+      ipodMenuIndex: 0,
+      ipodThemeModalOpen: false,
+      ipodThemeChoiceIndex: 0,
+      ipodDeviceTheme: "silver",
       ipodListIndex: 0,
       ipodVolume: 0.85,
       ipodFxMode: 0,
+      ipodPlaylists: [{ id: "all", name: "Todas", trackIds: [] }],
+      ipodActivePlaylistId: "all",
+      ipodBackgroundMusic: false,
+      ipodBgPromptOpen: false,
       exitModalOpen: false,
       resetModalOpen: false,
       monochrome: false,
       muted: false,
       wiiBgmActiveIndex: 0,
+      wiiBgmOff: false,
       wiiBgmTracks: [],
       ipodTracks: [],
       ipodCurrentIndex: 0,
@@ -974,6 +1187,61 @@
       pressedKeys: new Set()
     };
 
+    /* ==================== VIBRACIÓN TÁCTIL REAL (CLICKWHEEL HAPTIC) ==================== */
+    let lastWheelHapticAt = 0;
+    function triggerWheelHaptic(durationMs = 11) {
+      if (state.muted) return;
+      const now = performance.now();
+      if (now - lastWheelHapticAt < 28) return;
+      lastWheelHapticAt = now;
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate(durationMs);
+        }
+      } catch (_) {}
+    }
+
+    /* ==================== CACHÉ DE DIMENSIONES DE CANVAS ==================== */
+    const canvasMetrics = {
+      inv: { w: 240, h: 200, dpr: 1, dirty: true },
+      snake: { w: 240, h: 200, dpr: 1, dirty: true },
+      ipod: { w: 220, h: 44, dpr: 1, dirty: true }
+    };
+
+    function markCanvasMetricsDirty() {
+      canvasMetrics.inv.dirty = true;
+      canvasMetrics.snake.dirty = true;
+      canvasMetrics.ipod.dirty = true;
+    }
+
+    function updateCachedCanvasSize(canvas, metricObj, minW, minH) {
+      if (!canvas) return metricObj;
+      if (!metricObj.dirty && canvas.width > 0 && canvas.height > 0) return metricObj;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(minW, Math.floor(rect.width || minW));
+      const cssH = Math.max(minH, Math.floor(rect.height || minH));
+      const targetW = Math.floor(cssW * dpr);
+      const targetH = Math.floor(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      metricObj.w = targetW;
+      metricObj.h = targetH;
+      metricObj.cssW = cssW;
+      metricObj.cssH = cssH;
+      metricObj.dpr = dpr;
+      metricObj.dirty = false;
+      return metricObj;
+    }
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => markCanvasMetricsDirty());
+      ro.observe(document.getElementById("lcd-container"));
+    }
+    window.addEventListener("resize", markCanvasMetricsDirty, { passive: true });
+
     function centerElementInScrollContainer(container, el) {
       if (!container || !el) return;
       requestAnimationFrame(() => {
@@ -991,16 +1259,16 @@
           <svg viewBox="0 0 120 100" class="w-24 h-20 drop-shadow">
             <path d="M84,18 C96,24 88,44 96,54 C102,62 92,76 82,74" fill="none" stroke="#3f3f46" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M88,26 C104,34 94,52 102,62 C106,68 96,78 84,76" fill="none" stroke="#27272a" stroke-width="2" stroke-linecap="round"/>
-            <path d="M74,10 L86,8 L84,22 L76,22 Z" fill="#f97316"/>
+            <path d="M74,10 L86,8 L84,22 L76,22 Z" fill="#3b82f6"/>
             <path d="M75,11 L80,10 L79,21 L76,21 Z" fill="#e4e4e7"/>
-            <path d="M88,24 L100,22 L98,36 L90,36 Z" fill="#f97316"/>
+            <path d="M88,24 L100,22 L98,36 L90,36 Z" fill="#2563eb"/>
             <path d="M89,25 L94,24 L93,35 L90,35 Z" fill="#e4e4e7"/>
-            <rect x="20" y="14" width="56" height="76" rx="7" fill="#f97316" stroke="#09090b" stroke-width="2.5"/>
+            <rect x="20" y="14" width="56" height="76" rx="7" fill="#e4e4e7" stroke="#09090b" stroke-width="2.5"/>
             <rect x="27" y="22" width="42" height="27" rx="3" fill="#e0f2fe" stroke="#09090b" stroke-width="2"/>
             <path d="M32,27 L32,43 L44,43" fill="none" stroke="#09090b" stroke-width="2" stroke-linecap="round"/>
             <line x1="58" y1="43" x2="64" y2="43" stroke="#09090b" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="48" cy="69" r="14" fill="#e0f2fe" stroke="#09090b" stroke-width="2"/>
-            <circle cx="48" cy="69" r="6.5" fill="#f97316" stroke="#09090b" stroke-width="2"/>
+            <circle cx="48" cy="69" r="14" fill="#ffffff" stroke="#09090b" stroke-width="2"/>
+            <circle cx="48" cy="69" r="6.5" fill="#d4d4d8" stroke="#09090b" stroke-width="2"/>
           </svg>
         `;
       }
@@ -1080,7 +1348,94 @@
       `;
     }
 
-    /* ==================== EXTRACCIÓN DE PORTADA ID3 / METADATOS DE AUDIO ==================== */
+    /* ==================== LECTURA SEGURA DE ARCHIVOS DE AUDIO ==================== */
+    function guessAudioMimeType(file) {
+      const t = String(file && file.type ? file.type : "").trim().toLowerCase();
+      if (t && t.startsWith("audio/")) return t;
+      const name = String(file && file.name ? file.name : "").toLowerCase();
+      if (name.endsWith(".mp3")) return "audio/mpeg";
+      if (name.endsWith(".m4a") || name.endsWith(".aac")) return "audio/mp4";
+      if (name.endsWith(".ogg") || name.endsWith(".oga")) return "audio/ogg";
+      if (name.endsWith(".wav")) return "audio/wav";
+      if (name.endsWith(".flac")) return "audio/flac";
+      if (name.endsWith(".webm")) return "audio/webm";
+      return "audio/mpeg";
+    }
+
+    function buildPlayableAudioBlob(file, mime) {
+      if (!file) return null;
+      if (typeof file.slice === "function" && (file.size || 0) > 0) {
+        try {
+          return file.slice(0, file.size, mime);
+        } catch (_) {}
+      }
+      return file;
+    }
+
+    async function readAudioHeaderSliceSafe(file, maxBytes = 262144) {
+      if (!file || typeof file.slice !== "function") return null;
+      try {
+        const end = file.size > 0 ? Math.min(file.size, maxBytes) : maxBytes;
+        const headBlob = file.slice(0, end, file.type || "audio/mpeg");
+        if (typeof headBlob.arrayBuffer === "function") {
+          const buf = await headBlob.arrayBuffer();
+          if (buf && buf.byteLength > 0) return buf;
+        }
+        if (typeof Response === "function") {
+          const buf = await new Response(headBlob).arrayBuffer();
+          if (buf && buf.byteLength > 0) return buf;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function readFileToArrayBufferSafe(file) {
+      if (!file) throw new Error("Archivo vacío");
+
+      if (typeof file.arrayBuffer === "function") {
+        try {
+          const buf = await file.arrayBuffer();
+          if (buf && buf.byteLength > 0) return buf;
+        } catch (_) {}
+      }
+
+      if (typeof file.slice === "function") {
+        try {
+          const sliceBlob = file.slice(0, file.size || 0, file.type || "application/octet-stream");
+          if (typeof sliceBlob.arrayBuffer === "function") {
+            const sBuf = await sliceBlob.arrayBuffer();
+            if (sBuf && sBuf.byteLength > 0) return sBuf;
+          }
+          if (typeof Response === "function") {
+            const rBuf = await new Response(sliceBlob).arrayBuffer();
+            if (rBuf && rBuf.byteLength > 0) return rBuf;
+          }
+        } catch (_) {}
+      }
+
+      if (typeof Response === "function") {
+        try {
+          const respBuf = await new Response(file).arrayBuffer();
+          if (respBuf && respBuf.byteLength > 0) return respBuf;
+        } catch (_) {}
+      }
+
+      return new Promise((resolve, reject) => {
+        try {
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (reader.result && reader.result.byteLength > 0) resolve(reader.result);
+            else reject(new Error("Sin datos"));
+          };
+          reader.onerror = () => reject(reader.error || new Error("Error de lectura"));
+          reader.readAsArrayBuffer(file);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    /* ==================== EXTRACCIÓN DE PORTADA ID3 ==================== */
     function extractAudioCoverDataUrl(arrayBuffer) {
       try {
         if (!arrayBuffer || arrayBuffer.byteLength < 10) return null;
@@ -1136,6 +1491,13 @@
       return null;
     }
 
+    function getTrackPlayableBlob(track) {
+      if (!track) return null;
+      if (track.blob instanceof Blob) return track.blob;
+      if (track.buffer) return new Blob([track.buffer], { type: track.mime || "audio/mpeg" });
+      return null;
+    }
+
     /* ==================== ALMACENAMIENTO (> 80%) ==================== */
     const STORAGE_THRESHOLD_RATIO = 0.80;
 
@@ -1150,10 +1512,11 @@
         }
       } catch (_) {}
 
+      const trackSize = (t) => (t.blob && t.blob.size) || (t.buffer && t.buffer.byteLength) || 0;
       const fallbackBytes =
         state.loadedRoms.reduce((acc, r) => acc + (r.buffer ? r.buffer.byteLength : 0), 0) +
-        state.wiiBgmTracks.reduce((acc, t) => acc + (t.buffer ? t.buffer.byteLength : 0), 0) +
-        state.ipodTracks.reduce((acc, t) => acc + (t.buffer ? t.buffer.byteLength : 0), 0) +
+        state.wiiBgmTracks.reduce((acc, t) => acc + trackSize(t), 0) +
+        state.ipodTracks.reduce((acc, t) => acc + trackSize(t), 0) +
         (state.neogeoBiosBuffer ? state.neogeoBiosBuffer.byteLength : 0);
       if (usage <= 0) usage = fallbackBytes;
       if (quota <= 0) quota = Math.max(usage * 2, 512 * 1024 * 1024);
@@ -1366,19 +1729,38 @@
 
     function putTrackInStore(storeName, track) {
       try {
-        if (!track || !track.buffer) return Promise.resolve();
+        const playable = getTrackPlayableBlob(track);
+        if (!playable && !track.buffer) return Promise.resolve(false);
         return openRomDb().then((db) => new Promise((resolve) => {
           const tx = db.transaction(storeName, "readwrite");
-          tx.objectStore(storeName).put({
+          const record = {
             id: track.id,
             name: track.name,
             mime: track.mime,
-            buffer: track.buffer
-          });
+            blob: playable || null,
+            buffer: track.buffer || null
+          };
+          tx.objectStore(storeName).put(record);
           tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-        })).catch(() => {});
-      } catch (_) { return Promise.resolve(); }
+          tx.onerror = () => {
+            if (playable && track.buffer) {
+              try {
+                const tx2 = db.transaction(storeName, "readwrite");
+                tx2.objectStore(storeName).put({
+                  id: track.id,
+                  name: track.name,
+                  mime: track.mime,
+                  buffer: track.buffer
+                });
+                tx2.oncomplete = () => resolve(true);
+                tx2.onerror = () => resolve(false);
+              } catch (_) { resolve(false); }
+            } else {
+              resolve(false);
+            }
+          };
+        })).catch(() => false);
+      } catch (_) { return Promise.resolve(false); }
     }
 
     function deleteTrackFromStore(storeName, id) {
@@ -1396,19 +1778,28 @@
         return new Promise((resolve) => {
           const tx = db.transaction(storeName, "readonly");
           const req = tx.objectStore(storeName).getAll();
-          req.onsuccess = () => {
+          req.onsuccess = async () => {
             const rows = Array.isArray(req.result) ? req.result : [];
-            resolve(rows.map(r => ({
-              ...r,
-              coverUrl: attachCover && r.buffer ? extractAudioCoverDataUrl(r.buffer) : null
-            })));
+            const out = [];
+            for (const r of rows) {
+              let coverUrl = null;
+              if (attachCover) {
+                if (r.buffer) coverUrl = extractAudioCoverDataUrl(r.buffer);
+                else if (r.blob) {
+                  const hdr = await readAudioHeaderSliceSafe(r.blob, 262144);
+                  if (hdr) coverUrl = extractAudioCoverDataUrl(hdr);
+                }
+              }
+              out.push({ ...r, coverUrl });
+            }
+            resolve(out);
           };
           req.onerror = () => resolve([]);
         });
       } catch (_) { return []; }
     }
 
-    /* ==================== AJUSTES Y ENLACES ==================== */
+    /* ==================== AJUSTES, ENLACES Y LISTAS IPOD ==================== */
     function saveUserSettings() {
       try {
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
@@ -1416,8 +1807,11 @@
           muted: state.muted,
           stationSystem: state.stationSystem,
           wiiBgmActiveIndex: state.wiiBgmActiveIndex,
+          wiiBgmOff: state.wiiBgmOff,
           ipodVolume: state.ipodVolume,
-          ipodFxMode: state.ipodFxMode
+          ipodFxMode: state.ipodFxMode,
+          ipodActivePlaylistId: state.ipodActivePlaylistId,
+          ipodDeviceTheme: state.ipodDeviceTheme
         }));
       } catch (_) {}
     }
@@ -1434,13 +1828,56 @@
           if (typeof saved.wiiBgmActiveIndex === "number" && saved.wiiBgmActiveIndex >= 0) {
             state.wiiBgmActiveIndex = saved.wiiBgmActiveIndex;
           }
+          if (typeof saved.wiiBgmOff === "boolean") {
+            state.wiiBgmOff = saved.wiiBgmOff;
+          }
           if (typeof saved.ipodVolume === "number") {
             state.ipodVolume = Math.max(0, Math.min(1, saved.ipodVolume));
           }
           if (typeof saved.ipodFxMode === "number") {
-            state.ipodFxMode = ((saved.ipodFxMode % 3) + 3) % 3;
+            state.ipodFxMode = ((saved.ipodFxMode % 6) + 6) % 6;
+          }
+          if (typeof saved.ipodActivePlaylistId === "string" && saved.ipodActivePlaylistId) {
+            state.ipodActivePlaylistId = saved.ipodActivePlaylistId;
+          }
+          if (["silver", "black", "u2"].includes(saved.ipodDeviceTheme)) {
+            state.ipodDeviceTheme = saved.ipodDeviceTheme;
           }
         }
+      } catch (_) {}
+      applyIpodDeviceThemeClass();
+    }
+
+    function loadIpodPlaylists() {
+      try {
+        const raw = localStorage.getItem(IPOD_PLAYLISTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const clean = parsed
+            .filter(p => p && p.id && p.name)
+            .map(p => ({
+              id: String(p.id),
+              name: String(p.name).slice(0, 20),
+              trackIds: Array.isArray(p.trackIds) ? p.trackIds.map(String) : []
+            }));
+          if (!clean.some(p => p.id === "all")) {
+            clean.unshift({ id: "all", name: "Todas", trackIds: [] });
+          }
+          state.ipodPlaylists = clean;
+        } else {
+          state.ipodPlaylists = [{ id: "all", name: "Todas", trackIds: [] }];
+        }
+      } catch (_) {
+        state.ipodPlaylists = [{ id: "all", name: "Todas", trackIds: [] }];
+      }
+      if (!state.ipodPlaylists.some(p => p.id === state.ipodActivePlaylistId)) {
+        state.ipodActivePlaylistId = "all";
+      }
+    }
+
+    function saveIpodPlaylists() {
+      try {
+        localStorage.setItem(IPOD_PLAYLISTS_KEY, JSON.stringify(state.ipodPlaylists));
       } catch (_) {}
     }
 
@@ -1489,16 +1926,22 @@
       }
       if (bgmSub) {
         const cur = state.wiiBgmTracks[state.wiiBgmActiveIndex];
-        bgmSub.textContent = cur ? `Activa: ${cur.name}` : "Estilo Wii • Máx 3 canciones";
+        if (state.wiiBgmOff) {
+          bgmSub.textContent = "Apagada (siguiente paso: Pista 1)";
+        } else if (cur) {
+          bgmSub.textContent = `Activa: ${cur.name}`;
+        } else {
+          bgmSub.textContent = "Estilo Wii • Máx 3 canciones";
+        }
       }
 
       const badge = document.getElementById("bgm-track-badge");
       if (badge) {
-        if (state.wiiBgmTracks.length > 0) {
+        if (state.wiiBgmTracks.length > 0 && !state.wiiBgmOff) {
           const idx = state.wiiBgmActiveIndex % state.wiiBgmTracks.length;
           badge.textContent = `♪ ${state.wiiBgmTracks[idx].name.toUpperCase()}`;
         } else {
-          badge.textContent = "♪ SIN FONDO";
+          badge.textContent = "♪ APAGADA";
         }
       }
 
@@ -1569,6 +2012,7 @@
 
     /* ==================== AUDIO INDEPENDIENTE: WII BGM vs REPRODUCTOR IPOD ==================== */
     let audioCtx = null;
+    let masterSfxGain = null;
     let lastToneAt = 0;
 
     const wiiBgmAudioEl = new Audio();
@@ -1580,10 +2024,25 @@
     ipodAudioEl.preload = "auto";
     let activeIpodUrl = null;
 
+    wiiBgmAudioEl.addEventListener("error", () => {
+      try { wiiBgmAudioEl.pause(); } catch (_) {}
+    });
+
+    ipodAudioEl.addEventListener("error", () => {
+      state.ipodPlaying = false;
+      updateIpodPlayerUI();
+      showToast("FORMATO NO COMPATIBLE");
+    });
+
     function ensureAudio() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+          masterSfxGain = audioCtx.createGain();
+          masterSfxGain.gain.value = 0.85;
+          masterSfxGain.connect(audioCtx.destination);
+        }
       }
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume().catch(() => {});
@@ -1594,9 +2053,9 @@
       if (state.muted || state.exitModalOpen || state.resetModalOpen) return;
       try {
         ensureAudio();
-        if (!audioCtx) return;
+        if (!audioCtx || !masterSfxGain) return;
         const perfNow = performance.now();
-        if (delay === 0 && perfNow - lastToneAt < 32) return;
+        if (delay === 0 && perfNow - lastToneAt < 30) return;
         if (delay === 0) lastToneAt = perfNow;
         const now = Math.max(audioCtx.currentTime, audioCtx.currentTime + delay);
         const osc = audioCtx.createOscillator();
@@ -1606,7 +2065,7 @@
         gain.gain.setValueAtTime(vol, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(masterSfxGain);
         osc.start(now);
         osc.stop(now + duration);
       } catch (_) {}
@@ -1617,7 +2076,11 @@
       playTone(2093.0, 0.65, "square", 0.10, 0.14);
     }
 
-    function playBlip() { playTone(660, 0.06, "square", 0, 0.08); }
+    function playBlip() { playTone(760, 0.032, "triangle", 0, 0.07); }
+    function playWheelTick() {
+      triggerWheelHaptic(11);
+      playTone(1180, 0.018, "triangle", 0, 0.055);
+    }
     function playConfirm() {
       playTone(587.33, 0.07, "square", 0, 0.1);
       playTone(880, 0.14, "square", 0.07, 0.1);
@@ -1628,13 +2091,23 @@
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add("hidden"), 1800);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 1500);
+    }
+
+    function isIpodActivelyPlaying() {
+      return Boolean(state.ipodPlaying && ipodAudioEl.src && !ipodAudioEl.paused && !ipodAudioEl.ended);
     }
 
     function syncWiiBackgroundMusic() {
+      if (isIpodActivelyPlaying()) {
+        try { wiiBgmAudioEl.pause(); } catch (_) {}
+        return;
+      }
+
       const canPlayWiiBgm = Boolean(
         state.powered &&
         !state.muted &&
+        !state.wiiBgmOff &&
         !state.exitModalOpen &&
         !state.resetModalOpen &&
         state.wiiBgmTracks.length > 0 &&
@@ -1653,15 +2126,15 @@
         state.wiiBgmActiveIndex = 0;
       }
       const track = state.wiiBgmTracks[state.wiiBgmActiveIndex];
-      if (!track || !track.buffer) return;
+      const playable = getTrackPlayableBlob(track);
+      if (!track || !playable) return;
 
       if (wiiBgmAudioEl.getAttribute("data-track-id") !== track.id) {
         if (activeWiiBgmUrl) {
           try { URL.revokeObjectURL(activeWiiBgmUrl); } catch (_) {}
           activeWiiBgmUrl = null;
         }
-        const blob = new Blob([track.buffer], { type: track.mime || "audio/mpeg" });
-        activeWiiBgmUrl = URL.createObjectURL(blob);
+        activeWiiBgmUrl = URL.createObjectURL(playable);
         wiiBgmAudioEl.setAttribute("data-track-id", track.id);
         wiiBgmAudioEl.src = activeWiiBgmUrl;
         wiiBgmAudioEl.load();
@@ -1672,18 +2145,42 @@
     }
 
     function cycleWiiBgmTrack(delta = 1) {
+      ensureAudio();
       if (state.wiiBgmTracks.length === 0) {
+        state.wiiBgmOff = true;
+        saveUserSettings();
+        syncSettingsUI();
+        syncWiiBackgroundMusic();
         showToast("SIN MÚSICA DE FONDO");
         return;
       }
-      state.wiiBgmActiveIndex = (state.wiiBgmActiveIndex + delta + state.wiiBgmTracks.length) % state.wiiBgmTracks.length;
+
+      const len = state.wiiBgmTracks.length;
+      const cycleSize = len + 1;
+      let curPos = state.wiiBgmOff ? len : (state.wiiBgmActiveIndex % len);
+      let nextPos = (curPos + delta + cycleSize) % cycleSize;
+
+      if (nextPos === len) {
+        state.wiiBgmOff = true;
+        try { wiiBgmAudioEl.pause(); } catch (_) {}
+        saveUserSettings();
+        syncSettingsUI();
+        if (state.settingsBgmPanelOpen) renderWiiBgmList();
+        playBlip();
+        showToast("♪ MÚSICA APAGADA");
+        return;
+      }
+
+      state.wiiBgmOff = false;
+      state.wiiBgmActiveIndex = nextPos;
+      if (state.settingsBgmPanelOpen) state.bgmListIndex = nextPos;
       saveUserSettings();
       syncSettingsUI();
       if (state.settingsBgmPanelOpen) renderWiiBgmList();
       syncWiiBackgroundMusic();
       playBlip();
       const cur = state.wiiBgmTracks[state.wiiBgmActiveIndex];
-      showToast(`♪ FONDO: ${cur ? cur.name.toUpperCase() : ""}`);
+      showToast(`♪ FONDO (${nextPos + 1}/${len}): ${cur ? cur.name.toUpperCase() : ""}`);
     }
 
     function openBackgroundMusicPanel() {
@@ -1727,29 +2224,40 @@
       }
 
       const toAdd = files.slice(0, availableSlots);
+      let added = 0;
       for (const file of toAdd) {
         try {
-          const buf = await file.arrayBuffer();
+          if (!file) continue;
+          const mime = guessAudioMimeType(file);
+          const playableBlob = buildPlayableAudioBlob(file, mime);
+          if (!playableBlob) continue;
           const cleanName = (file.name || "Pista").replace(/\.[^/.]+$/, "");
           const track = {
             id: `wii_bgm_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             name: cleanName,
-            mime: file.type || "audio/mpeg",
-            buffer: buf
+            mime,
+            blob: playableBlob,
+            buffer: null
           };
           state.wiiBgmTracks.push(track);
-          putTrackInStore(WII_BGM_STORE, track);
+          added++;
+          await putTrackInStore(WII_BGM_STORE, track);
         } catch (_) {}
       }
 
-      state.wiiBgmActiveIndex = Math.max(0, state.wiiBgmTracks.length - 1);
-      state.bgmListIndex = state.wiiBgmActiveIndex;
-      saveUserSettings();
-      syncSettingsUI();
-      renderWiiBgmList();
-      syncWiiBackgroundMusic();
-      playConfirm();
-      showToast("MÚSICA DE FONDO AÑADIDA");
+      if (added > 0) {
+        state.wiiBgmOff = false;
+        state.wiiBgmActiveIndex = Math.max(0, state.wiiBgmTracks.length - 1);
+        state.bgmListIndex = state.wiiBgmActiveIndex;
+        saveUserSettings();
+        syncSettingsUI();
+        renderWiiBgmList();
+        syncWiiBackgroundMusic();
+        playConfirm();
+        showToast("MÚSICA DE FONDO AÑADIDA");
+      } else {
+        showToast("NO SE PUDO LEER EL ARCHIVO");
+      }
     });
 
     async function deleteWiiBgmTrack(index) {
@@ -1757,8 +2265,14 @@
       if (!target) return;
       state.wiiBgmTracks.splice(index, 1);
       await deleteTrackFromStore(WII_BGM_STORE, target.id);
-      if (state.wiiBgmActiveIndex >= state.wiiBgmTracks.length) state.wiiBgmActiveIndex = 0;
-      if (state.bgmListIndex >= state.wiiBgmTracks.length) state.bgmListIndex = Math.max(0, state.wiiBgmTracks.length - 1);
+      if (state.wiiBgmTracks.length === 0) {
+        state.wiiBgmOff = false;
+      } else if (state.wiiBgmActiveIndex >= state.wiiBgmTracks.length) {
+        state.wiiBgmActiveIndex = 0;
+      }
+      if (state.bgmListIndex >= state.wiiBgmTracks.length) {
+        state.bgmListIndex = Math.max(0, state.wiiBgmTracks.length - 1);
+      }
       saveUserSettings();
       syncSettingsUI();
       renderWiiBgmList();
@@ -1784,7 +2298,7 @@
 
       let activeRow = null;
       state.wiiBgmTracks.forEach((tr, idx) => {
-        const isActive = idx === state.wiiBgmActiveIndex;
+        const isActive = !state.wiiBgmOff && idx === state.wiiBgmActiveIndex;
         const isSelected = idx === state.bgmListIndex;
         const row = document.createElement("div");
         row.className = `px-2 py-1 rounded border-2 flex items-center justify-between gap-1.5 shrink-0 cursor-pointer ${
@@ -1800,6 +2314,7 @@
         row.onclick = () => {
           state.bgmListIndex = idx;
           state.wiiBgmActiveIndex = idx;
+          state.wiiBgmOff = false;
           saveUserSettings();
           syncSettingsUI();
           renderWiiBgmList();
@@ -1817,30 +2332,240 @@
       centerElementInScrollContainer(container, activeRow);
     }
 
-    /* ==================== REPRODUCTOR IPOD INDEPENDIENTE + PORTADAS + EFECTOS + VOLUMEN ==================== */
+    /* ==================== REPRODUCTOR IPOD CLÁSICO ==================== */
     let ipodVisRaf = null;
     let lastPlayTapAt = 0;
     let playSingleTapTimer = null;
+    let menuLongPressTimer = null;
+    let menuLongPressFired = false;
 
     const ipodWaveCanvas = document.getElementById("ipod-wave-canvas");
-    const ipodWaveCtx = ipodWaveCanvas.getContext("2d");
+    const ipodWaveCtx = ipodWaveCanvas.getContext("2d", { alpha: true });
 
     const IPOD_FX_NAMES = [
-      "FX 1: ONDAS",
-      "FX 2: BARRAS ESPEJO",
-      "FX 3: PULSO RADIAL"
+      "FX 1/5: ONDAS",
+      "FX 2/5: BARRAS ESPEJO",
+      "FX 3/5: PULSO RADIAL",
+      "FX 4/5: ECUALIZADOR",
+      "FX 5/5: HORIZONTE",
+      "PORTADA DEL ÁLBUM"
     ];
 
     const IPOD_DEFAULT_COVERS = [
-      "from-orange-500 via-amber-500 to-rose-600",
-      "from-cyan-500 via-sky-600 to-indigo-700",
-      "from-emerald-500 via-teal-600 to-cyan-700",
-      "from-fuchsia-500 via-purple-600 to-rose-600"
+      "from-blue-500 via-sky-500 to-indigo-700",
+      "from-cyan-500 via-sky-600 to-indigo-800",
+      "from-indigo-500 via-blue-600 to-cyan-700",
+      "from-sky-500 via-indigo-600 to-slate-800"
     ];
+
+    const IPOD_ROOT_MENU_META = [
+      { label: "Portadas / FX", emoji: "💿", sub: "Portada y 5 efectos visuales" },
+      { label: "Música", emoji: "🎶", sub: "Listas y canciones guardadas" },
+      { label: "Añadir Música", emoji: "➕", sub: "Cargar audio y crear listas" },
+      { label: "Ajustes iPod", emoji: "⚙️", sub: "Tema Plata, Negro o Rojo U2" },
+      { label: "Consolas", emoji: "🎮", sub: "Volver a Game Station" }
+    ];
+
+    function applyIpodDeviceThemeClass() {
+      const shellIpod = document.getElementById("shell-ipod");
+      if (!shellIpod) return;
+      shellIpod.classList.remove("ipod-theme-silver", "ipod-theme-black", "ipod-theme-u2");
+      shellIpod.classList.add(`ipod-theme-${state.ipodDeviceTheme || "silver"}`);
+    }
+
+    function openIpodThemeModal() {
+      state.ipodThemeModalOpen = true;
+      const order = ["silver", "black", "u2", "cancel"];
+      state.ipodThemeChoiceIndex = Math.max(0, order.indexOf(state.ipodDeviceTheme));
+      const modal = document.getElementById("ipod-theme-modal");
+      if (modal) modal.classList.remove("hidden");
+      updateIpodThemeModalHighlight();
+      playBlip();
+    }
+
+    function closeIpodThemeModal(withSound = true) {
+      state.ipodThemeModalOpen = false;
+      const modal = document.getElementById("ipod-theme-modal");
+      if (modal) modal.classList.add("hidden");
+      if (withSound) playBlip();
+    }
+
+    function updateIpodThemeModalHighlight() {
+      const btns = document.querySelectorAll("#ipod-theme-modal .ipod-theme-choice");
+      btns.forEach((b, i) => {
+        b.classList.toggle("active", i === state.ipodThemeChoiceIndex);
+      });
+    }
+
+    function applyIpodDeviceTheme(themeKey) {
+      if (themeKey === "cancel") {
+        closeIpodThemeModal();
+        return;
+      }
+      if (!["silver", "black", "u2"].includes(themeKey)) return;
+      state.ipodDeviceTheme = themeKey;
+      applyIpodDeviceThemeClass();
+      saveUserSettings();
+      closeIpodThemeModal(false);
+      playConfirm();
+      const labels = { silver: "PLATA CLÁSICO", black: "NEGRO OSCURO", u2: "EDICIÓN ROJA / U2" };
+      showToast(`TEMA: ${labels[themeKey]}`);
+    }
+
+    function updateIpodRootMenuUI() {
+      const items = document.querySelectorAll("#ipod-view-menu .ipod-root-item");
+      items.forEach((el, idx) => {
+        const arrow = el.querySelector("span:last-child");
+        if (idx === state.ipodMenuIndex) {
+          el.classList.add("classic-ipod-active-row");
+          el.classList.remove("text-zinc-900", "hover:bg-zinc-100");
+          if (arrow) {
+            arrow.classList.remove("text-zinc-500");
+            arrow.classList.add("text-white");
+          }
+        } else {
+          el.classList.remove("classic-ipod-active-row");
+          el.classList.add("text-zinc-900", "hover:bg-zinc-100");
+          if (arrow) {
+            arrow.classList.remove("text-white");
+            arrow.classList.add("text-zinc-500");
+          }
+        }
+      });
+
+      const meta = IPOD_ROOT_MENU_META[state.ipodMenuIndex] || IPOD_ROOT_MENU_META[0];
+      const emojiEl = document.getElementById("ipod-preview-emoji");
+      const titleEl = document.getElementById("ipod-preview-title");
+      const subEl = document.getElementById("ipod-preview-sub");
+      if (emojiEl) emojiEl.textContent = meta.emoji;
+      if (titleEl) titleEl.textContent = meta.label;
+      if (subEl) subEl.textContent = meta.sub;
+    }
+
+    function selectIpodRootMenu(idx) {
+      state.ipodMenuIndex = ((idx % IPOD_ROOT_MENU_META.length) + IPOD_ROOT_MENU_META.length) % IPOD_ROOT_MENU_META.length;
+      updateIpodRootMenuUI();
+      playConfirm();
+      if (state.ipodMenuIndex === 0) {
+        if (state.ipodTracks.length > 0) {
+          setIpodSubView("player");
+          updateIpodPlayerUI();
+        } else {
+          setIpodSubView("add");
+        }
+      } else if (state.ipodMenuIndex === 1) {
+        if (state.ipodTracks.length > 0) {
+          setIpodSubView("library");
+          renderIpodPlaylist();
+        } else {
+          setIpodSubView("add");
+        }
+      } else if (state.ipodMenuIndex === 2) {
+        setIpodSubView("add");
+      } else if (state.ipodMenuIndex === 3) {
+        openIpodThemeModal();
+      } else if (state.ipodMenuIndex === 4) {
+        exitIpodToStation();
+      }
+    }
+
+    function getVisibleIpodTracks() {
+      if (state.ipodActivePlaylistId === "all") return state.ipodTracks;
+      const pl = state.ipodPlaylists.find(p => p.id === state.ipodActivePlaylistId);
+      if (!pl) return state.ipodTracks;
+      const setIds = new Set(pl.trackIds || []);
+      return state.ipodTracks.filter(t => setIds.has(t.id));
+    }
+
+    function getActiveIpodPlaylistObj() {
+      return state.ipodPlaylists.find(p => p.id === state.ipodActivePlaylistId) || state.ipodPlaylists[0];
+    }
 
     function updateIpodBadgeCount() {
       const badge = document.getElementById("ipod-track-count-badge");
-      if (badge) badge.textContent = `${state.ipodTracks.length} PISTAS`;
+      if (!badge) return;
+      const vis = getVisibleIpodTracks();
+      badge.textContent = `${vis.length}/${state.ipodTracks.length}`;
+    }
+
+    function openIpodPlaylistCreator() {
+      const modal = document.getElementById("ipod-create-list-modal");
+      const inp = document.getElementById("ipod-new-list-input");
+      if (!modal || !inp) return;
+      inp.value = "";
+      modal.classList.remove("hidden");
+      setTimeout(() => inp.focus(), 40);
+      playBlip();
+    }
+
+    function closeIpodPlaylistCreator() {
+      const modal = document.getElementById("ipod-create-list-modal");
+      if (modal) modal.classList.add("hidden");
+      playBlip();
+    }
+
+    function confirmCreateIpodPlaylist() {
+      const inp = document.getElementById("ipod-new-list-input");
+      const rawName = inp ? inp.value.trim() : "";
+      const name = (rawName || `Lista ${state.ipodPlaylists.length}`).slice(0, 20);
+      const id = `pl_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+      const initialIds = state.ipodTracks[state.ipodListIndex] ? [state.ipodTracks[state.ipodListIndex].id] : [];
+      state.ipodPlaylists.push({ id, name, trackIds: initialIds });
+      state.ipodActivePlaylistId = id;
+      state.ipodListIndex = 0;
+      saveIpodPlaylists();
+      saveUserSettings();
+      closeIpodPlaylistCreator();
+      setIpodSubView("library");
+      renderIpodPlaylistsBar();
+      renderIpodPlaylist();
+      playConfirm();
+      showToast(`LISTA "${name.toUpperCase()}" CREADA`);
+    }
+
+    function toggleTrackInCustomPlaylist(trackId, playlistId) {
+      const pl = state.ipodPlaylists.find(p => p.id === playlistId && p.id !== "all");
+      if (!pl || !trackId) return;
+      const idx = pl.trackIds.indexOf(trackId);
+      if (idx >= 0) {
+        pl.trackIds.splice(idx, 1);
+        showToast(`QUITADA DE ${pl.name.toUpperCase()}`);
+      } else {
+        pl.trackIds.push(trackId);
+        showToast(`AÑADIDA A ${pl.name.toUpperCase()}`);
+      }
+      saveIpodPlaylists();
+      renderIpodPlaylistsBar();
+      renderIpodPlaylist();
+      playBlip();
+    }
+
+    function renderIpodPlaylistsBar() {
+      const bar = document.getElementById("ipod-playlists-bar");
+      if (!bar) return;
+      bar.innerHTML = "";
+      state.ipodPlaylists.forEach(pl => {
+        const active = pl.id === state.ipodActivePlaylistId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `px-1.5 py-0.5 rounded text-[8px] font-bold shrink-0 border ${
+          active
+            ? "bg-blue-600 text-white border-blue-700"
+            : "bg-zinc-100 text-zinc-800 border-zinc-300 hover:bg-zinc-200"
+        }`;
+        const count = pl.id === "all" ? state.ipodTracks.length : pl.trackIds.length;
+        btn.textContent = `${pl.name} (${count})`;
+        btn.onclick = () => {
+          state.ipodActivePlaylistId = pl.id;
+          state.ipodListIndex = 0;
+          saveUserSettings();
+          renderIpodPlaylistsBar();
+          renderIpodPlaylist();
+          updateIpodBadgeCount();
+          playBlip();
+        };
+        bar.appendChild(btn);
+      });
     }
 
     function setIpodShellActive(active) {
@@ -1851,6 +2576,7 @@
       const slotClassic = document.getElementById("lcd-slot-classic");
 
       if (active) {
+        applyIpodDeviceThemeClass();
         shellClassic.classList.add("hidden");
         shellIpod.classList.remove("hidden");
         if (lcd && slotIpod && lcd.parentElement !== slotIpod) slotIpod.appendChild(lcd);
@@ -1859,31 +2585,42 @@
         shellClassic.classList.remove("hidden");
         if (lcd && slotClassic && lcd.parentElement !== slotClassic) slotClassic.appendChild(lcd);
       }
+      markCanvasMetricsDirty();
     }
 
     function setIpodSubView(viewName) {
       state.ipodSubView = viewName;
+      document.getElementById("ipod-view-menu").classList.toggle("hidden", viewName !== "menu");
       document.getElementById("ipod-view-add").classList.toggle("hidden", viewName !== "add");
       document.getElementById("ipod-view-library").classList.toggle("hidden", viewName !== "library");
       document.getElementById("ipod-view-player").classList.toggle("hidden", viewName !== "player");
 
       const topLeftBtn = document.getElementById("ipod-top-left-btn");
+      const topLeftLabel = document.getElementById("ipod-top-left-label");
       const headerTitle = document.getElementById("ipod-header-title");
-      if (viewName === "player") {
-        topLeftBtn.textContent = "◀ MENU";
-        headerTitle.textContent = "NOW PLAYING";
+      if (viewName === "menu") {
+        topLeftLabel.textContent = "Consolas";
+        headerTitle.textContent = "SimboxxPod";
+        updateIpodRootMenuUI();
+      } else if (viewName === "player") {
+        topLeftLabel.textContent = "Menú";
+        headerTitle.textContent = "Now Playing";
       } else if (viewName === "library") {
-        topLeftBtn.textContent = "◀ CONSOLAS";
-        headerTitle.textContent = "LISTA IPOD";
+        topLeftLabel.textContent = "Menú";
+        headerTitle.textContent = "Música";
+        renderIpodPlaylistsBar();
       } else {
-        topLeftBtn.textContent = "◀ CONSOLAS";
-        headerTitle.textContent = "AÑADIR MÚSICA";
+        topLeftLabel.textContent = "Menú";
+        headerTitle.textContent = "Añadir Música";
       }
+      topLeftBtn.classList.remove("hidden");
       updateIpodBadgeCount();
+      markCanvasMetricsDirty();
     }
 
     function openIpodPlayer() {
       if (!state.powered) return;
+      ensureAudio();
       stopDpadRepeat();
       stopAllLoops();
       destroyEmulatorInstance();
@@ -1891,32 +2628,64 @@
       setIpodShellActive(true);
       switchScreen("ipod");
 
-      if (state.ipodTracks.length === 0) {
-        setIpodSubView("add");
-      } else {
-        state.ipodListIndex = Math.min(state.ipodCurrentIndex, state.ipodTracks.length - 1);
-        setIpodSubView("library");
-        renderIpodPlaylist();
-      }
+      setIpodSubView("menu");
       updateIpodPlayerUI();
       startIpodWaveVisualizer();
       playConfirm();
     }
 
-    function exitIpodToStation() {
+    function closeIpodBgMusicModal(withSound = true) {
+      state.ipodBgPromptOpen = false;
+      const modal = document.getElementById("ipod-bg-music-modal");
+      if (modal) modal.classList.add("hidden");
+      if (withSound) playBlip();
+    }
+
+    function openIpodBgMusicModal() {
+      state.ipodBgPromptOpen = true;
+      const modal = document.getElementById("ipod-bg-music-modal");
+      if (modal) modal.classList.remove("hidden");
+      playBlip();
+    }
+
+    function finishExitIpodToStation(keepPlayingInBackground) {
+      closeIpodBgMusicModal(false);
+      closeIpodPlaylistCreator();
+      closeIpodThemeModal(false);
+      cancelMenuLongPress();
       if (playSingleTapTimer) {
         clearTimeout(playSingleTapTimer);
         playSingleTapTimer = null;
       }
-      pauseIpodPlayback(false);
+
+      if (keepPlayingInBackground) {
+        state.ipodBackgroundMusic = true;
+      } else {
+        state.ipodBackgroundMusic = false;
+        pauseIpodPlayback(false);
+      }
+
       stopIpodWaveVisualizer();
       setIpodShellActive(false);
       if (state.powered) {
         state.stationSystem = "ipod";
         switchScreen("station");
         setStationMode("carousel", false);
+        syncWiiBackgroundMusic();
         playBlip();
       }
+    }
+
+    function chooseBackgroundMusicMode(keepPlaying) {
+      finishExitIpodToStation(Boolean(keepPlaying));
+    }
+
+    function exitIpodToStation() {
+      if (isIpodActivelyPlaying()) {
+        openIpodBgMusicModal();
+        return;
+      }
+      finishExitIpodToStation(false);
     }
 
     function triggerIpodMusicPicker() {
@@ -1933,34 +2702,50 @@
       if (!files.length) return;
 
       let addedCount = 0;
-      const firstNewIndex = state.ipodTracks.length;
+      let firstAddedIdx = -1;
+      const activePl = state.ipodActivePlaylistId !== "all" ? getActiveIpodPlaylistObj() : null;
 
       for (const file of files) {
         try {
-          const buf = await file.arrayBuffer();
-          if (!buf || buf.byteLength === 0) continue;
+          if (!file) continue;
           const cleanName = (file.name || `Pista ${state.ipodTracks.length + 1}`).replace(/\.[^/.]+$/, "");
-          const mime = file.type || "audio/mpeg";
-          const coverUrl = extractAudioCoverDataUrl(buf);
+          const mime = guessAudioMimeType(file);
+          const playableBlob = buildPlayableAudioBlob(file, mime);
+          if (!playableBlob) continue;
+
+          let coverUrl = null;
+          try {
+            const headBuf = await readAudioHeaderSliceSafe(playableBlob, 262144);
+            if (headBuf) coverUrl = extractAudioCoverDataUrl(headBuf);
+          } catch (_) {}
+
           const tr = {
             id: `ipod_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             name: cleanName,
             mime,
-            buffer,
+            blob: playableBlob,
+            buffer: null,
             coverUrl
           };
+          if (firstAddedIdx === -1) firstAddedIdx = state.ipodTracks.length;
           state.ipodTracks.push(tr);
+          if (activePl && !activePl.trackIds.includes(tr.id)) {
+            activePl.trackIds.push(tr.id);
+          }
           addedCount++;
-          putTrackInStore(IPOD_STORE, tr);
+          await putTrackInStore(IPOD_STORE, tr);
         } catch (_) {}
       }
 
       if (addedCount > 0) {
-        state.ipodListIndex = Math.min(firstNewIndex, state.ipodTracks.length - 1);
-        state.ipodCurrentIndex = state.ipodListIndex;
+        if (activePl) saveIpodPlaylists();
+        const vis = getVisibleIpodTracks();
+        state.ipodListIndex = Math.max(0, vis.length - 1);
+        state.ipodCurrentIndex = firstAddedIdx >= 0 ? firstAddedIdx : 0;
         setIpodSubView("library");
         renderIpodPlaylist();
         updateIpodPlayerUI();
+        refreshStorageMeterUI();
         playConfirm();
         showToast(addedCount === 1 ? "CANCIÓN AÑADIDA" : `AÑADIDAS ${addedCount} CANCIONES`);
       } else {
@@ -1968,53 +2753,233 @@
       }
     });
 
-    function setIpodVolume(newVol) {
-      state.ipodVolume = Math.max(0, Math.min(1, Number(newVol)));
-      ipodAudioEl.volume = state.muted ? 0 : state.ipodVolume;
-      saveUserSettings();
+    /* ==================== ELIMINAR CANCIÓN (MENU 5 SEGUNDOS) ==================== */
+    let pendingDeleteIpodTrack = null;
+
+    function getTrackForLongPressDelete() {
+      if (state.ipodSubView === "player") {
+        return state.ipodTracks[state.ipodCurrentIndex] || null;
+      }
+      if (state.ipodSubView === "library") {
+        const vis = getVisibleIpodTracks();
+        return vis[state.ipodListIndex] || state.ipodTracks[state.ipodCurrentIndex] || null;
+      }
+      return null;
+    }
+
+    function cancelMenuLongPress() {
+      if (menuLongPressTimer) {
+        clearTimeout(menuLongPressTimer);
+        menuLongPressTimer = null;
+      }
+    }
+
+    function startMenuLongPressIfSong() {
+      cancelMenuLongPress();
+      menuLongPressFired = false;
+      if (state.currentScreen !== "ipod" || state.ipodBgPromptOpen || state.ipodThemeModalOpen) return;
+      const targetTrack = getTrackForLongPressDelete();
+      if (!targetTrack) return;
+
+      menuLongPressTimer = setTimeout(() => {
+        menuLongPressTimer = null;
+        menuLongPressFired = true;
+        promptDeleteIpodTrack(targetTrack);
+      }, 5000);
+    }
+
+    function handleMenuPressStart() {
+      startMenuLongPressIfSong();
+    }
+
+    function handleMenuPressEnd() {
+      const wasFired = menuLongPressFired;
+      cancelMenuLongPress();
+      menuLongPressFired = false;
+      if (wasFired) return;
+      ipodMenuAction();
+    }
+
+    (function bindMenuLongPressButton() {
+      const menuBtn = document.getElementById("ipod-wheel-menu-btn");
+      if (!menuBtn) return;
+      menuBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ensureAudio();
+        handleMenuPressStart();
+      });
+      menuBtn.addEventListener("pointerup", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handleMenuPressEnd();
+      });
+      menuBtn.addEventListener("pointercancel", () => {
+        cancelMenuLongPress();
+        menuLongPressFired = false;
+      });
+    })();
+
+    function promptDeleteIpodTrack(track) {
+      if (!track) return;
+      pendingDeleteIpodTrack = track;
+      document.getElementById("delete-modal-title").textContent = "¿ELIMINAR CANCIÓN?";
+      document.getElementById("delete-rom-name").textContent = track.name;
+      document.getElementById("delete-rom-modal").classList.remove("hidden");
+      playBlip();
+    }
+
+    async function confirmDeletePendingIpodTrack() {
+      if (!pendingDeleteIpodTrack) return false;
+      const targetId = pendingDeleteIpodTrack.id;
+      const wasPlayingThis = state.ipodTracks[state.ipodCurrentIndex] && state.ipodTracks[state.ipodCurrentIndex].id === targetId;
+
+      state.ipodTracks = state.ipodTracks.filter(t => t.id !== targetId);
+      state.ipodPlaylists.forEach(pl => {
+        pl.trackIds = (pl.trackIds || []).filter(id => id !== targetId);
+      });
+      saveIpodPlaylists();
+      await deleteTrackFromStore(IPOD_STORE, targetId);
+
+      if (wasPlayingThis) {
+        pauseIpodPlayback(false);
+        state.ipodBackgroundMusic = false;
+        ipodAudioEl.removeAttribute("src");
+        ipodAudioEl.load();
+      }
+
+      if (state.ipodCurrentIndex >= state.ipodTracks.length) {
+        state.ipodCurrentIndex = Math.max(0, state.ipodTracks.length - 1);
+      }
+
+      pendingDeleteIpodTrack = null;
+      document.getElementById("delete-modal-title").textContent = "¿ELIMINAR ROM?";
+      document.getElementById("delete-rom-modal").classList.add("hidden");
+
+      if (state.ipodTracks.length === 0) {
+        setIpodSubView("add");
+      } else {
+        const vis = getVisibleIpodTracks();
+        state.ipodListIndex = Math.min(state.ipodListIndex, Math.max(0, vis.length - 1));
+        setIpodSubView("library");
+        renderIpodPlaylist();
+      }
       updateIpodPlayerUI();
+      refreshStorageMeterUI();
+      playConfirm();
+      showToast("CANCIÓN ELIMINADA");
+      return true;
+    }
+
+    function cancelDeletePendingIpodTrack() {
+      pendingDeleteIpodTrack = null;
+      document.getElementById("delete-modal-title").textContent = "¿ELIMINAR ROM?";
+      document.getElementById("delete-rom-modal").classList.add("hidden");
+      if (state.currentScreen === "ipod" && state.ipodSubView === "library") {
+        renderIpodPlaylist();
+      }
+      playBlip();
+    }
+
+    /* ==================== VOLUMEN RÁPIDO SIN ESPERA ==================== */
+    function setIpodVolume(newVol) {
+      const clamped = Math.max(0, Math.min(1, Number(newVol)));
+      state.ipodVolume = Number(clamped.toFixed(2));
+      if (!state.muted) {
+        try { ipodAudioEl.volume = state.ipodVolume; } catch (_) {}
+      }
+      saveUserSettings();
+      const volBadge = document.getElementById("ipod-vol-badge");
+      if (volBadge) volBadge.textContent = `VOL ${Math.round(state.ipodVolume * 100)}%`;
     }
 
     function adjustIpodVolumeByDelta(delta) {
       const next = Math.max(0, Math.min(1, state.ipodVolume + delta));
       if (Math.abs(next - state.ipodVolume) < 0.001) return;
       setIpodVolume(next);
-      playBlip();
       showToast(`VOLUMEN ${Math.round(state.ipodVolume * 100)}%`);
+    }
+
+    function openActiveTrackInPlayerWithoutReset() {
+      const tr = state.ipodTracks[state.ipodCurrentIndex];
+      if (!tr) return;
+      setIpodSubView("player");
+      if (!ipodAudioEl.src || ipodAudioEl.getAttribute("data-track-id") !== tr.id) {
+        const playable = getTrackPlayableBlob(tr);
+        if (playable) {
+          if (activeIpodUrl) {
+            try { URL.revokeObjectURL(activeIpodUrl); } catch (_) {}
+            activeIpodUrl = null;
+          }
+          activeIpodUrl = URL.createObjectURL(playable);
+          ipodAudioEl.setAttribute("data-track-id", tr.id);
+          ipodAudioEl.src = activeIpodUrl;
+          ipodAudioEl.volume = state.muted ? 0 : state.ipodVolume;
+          ipodAudioEl.play().then(() => {
+            state.ipodPlaying = true;
+            updateIpodPlayerUI();
+            syncWiiBackgroundMusic();
+          }).catch(() => {});
+        }
+      } else if (ipodAudioEl.paused && state.ipodPlaying) {
+        ipodAudioEl.play().catch(() => {});
+      }
+      updateIpodPlayerUI();
+      playBlip();
     }
 
     function playIpodTrackAtIndex(idx) {
       if (state.ipodTracks.length === 0) return;
       ensureAudio();
-      state.ipodCurrentIndex = ((idx % state.ipodTracks.length) + state.ipodTracks.length) % state.ipodTracks.length;
-      state.ipodListIndex = state.ipodCurrentIndex;
-      const tr = state.ipodTracks[state.ipodCurrentIndex];
-      if (!tr || !tr.buffer) return;
+      const normalizedIdx = ((idx % state.ipodTracks.length) + state.ipodTracks.length) % state.ipodTracks.length;
+      const tr = state.ipodTracks[normalizedIdx];
+      const playable = getTrackPlayableBlob(tr);
+      if (!tr || !playable) return;
+
+      const isSameAlreadyPlaying =
+        normalizedIdx === state.ipodCurrentIndex &&
+        Boolean(ipodAudioEl.src) &&
+        ipodAudioEl.getAttribute("data-track-id") === tr.id &&
+        !ipodAudioEl.paused &&
+        state.ipodPlaying;
+
+      state.ipodCurrentIndex = normalizedIdx;
+      state.ipodListIndex = normalizedIdx;
+
+      if (isSameAlreadyPlaying) {
+        openActiveTrackInPlayerWithoutReset();
+        return;
+      }
 
       setIpodSubView("player");
       if (activeIpodUrl) {
         try { URL.revokeObjectURL(activeIpodUrl); } catch (_) {}
         activeIpodUrl = null;
       }
-      const blob = new Blob([tr.buffer], { type: tr.mime || "audio/mpeg" });
-      activeIpodUrl = URL.createObjectURL(blob);
+      activeIpodUrl = URL.createObjectURL(playable);
+      ipodAudioEl.setAttribute("data-track-id", tr.id);
       ipodAudioEl.src = activeIpodUrl;
       ipodAudioEl.currentTime = 0;
       ipodAudioEl.volume = state.muted ? 0 : state.ipodVolume;
+      state.ipodPlaying = true;
+      updateIpodPlayerUI();
       ipodAudioEl.play().then(() => {
         state.ipodPlaying = true;
         updateIpodPlayerUI();
+        syncWiiBackgroundMusic();
       }).catch(() => {
         state.ipodPlaying = false;
         updateIpodPlayerUI();
+        showToast("TOCA PLAY PARA INICIAR");
       });
-      updateIpodPlayerUI();
     }
 
     function pauseIpodPlayback(updateUi = true) {
       try { ipodAudioEl.pause(); } catch (_) {}
       state.ipodPlaying = false;
+      state.ipodBackgroundMusic = false;
       if (updateUi) updateIpodPlayerUI();
+      syncWiiBackgroundMusic();
     }
 
     function toggleIpodPlayPause() {
@@ -2029,23 +2994,28 @@
       if (ipodAudioEl.paused) {
         ensureAudio();
         ipodAudioEl.volume = state.muted ? 0 : state.ipodVolume;
-        ipodAudioEl.play().then(() => {
-          state.ipodPlaying = true;
-          updateIpodPlayerUI();
-        }).catch(() => {});
+        state.ipodPlaying = true;
+        updateIpodPlayerUI();
+        syncWiiBackgroundMusic();
+        ipodAudioEl.play().catch(() => {});
       } else {
         pauseIpodPlayback(true);
       }
       playBlip();
     }
 
-    function cycleIpodCoverAndEffect() {
-      state.ipodFxMode = (state.ipodFxMode + 1) % IPOD_FX_NAMES.length;
+    function cycleIpodVisualMode(step = 1) {
+      state.ipodFxMode = ((state.ipodFxMode + step) % IPOD_FX_NAMES.length + IPOD_FX_NAMES.length) % IPOD_FX_NAMES.length;
       saveUserSettings();
       updateIpodCoverUI();
       updateIpodPlayerUI();
+      markCanvasMetricsDirty();
       playConfirm();
       showToast(IPOD_FX_NAMES[state.ipodFxMode]);
+    }
+
+    function cycleIpodCoverAndEffect() {
+      cycleIpodVisualMode(1);
     }
 
     function ipodHandlePlayButtonClick() {
@@ -2088,7 +3058,7 @@
 
     function ipodBackToPlaylist() {
       if (state.ipodTracks.length === 0) {
-        setIpodSubView("add");
+        setIpodSubView("menu");
         return;
       }
       state.ipodListIndex = state.ipodCurrentIndex;
@@ -2098,18 +3068,53 @@
     }
 
     function ipodMenuAction() {
-      if (state.ipodSubView === "player") {
-        ipodBackToPlaylist();
-      } else {
+      if (state.ipodBgPromptOpen) {
+        closeIpodBgMusicModal();
+        return;
+      }
+      if (state.ipodThemeModalOpen) {
+        closeIpodThemeModal();
+        return;
+      }
+      if (state.ipodSubView === "menu") {
         exitIpodToStation();
+      } else {
+        setIpodSubView("menu");
+        playBlip();
       }
     }
 
     function ipodSelectAction() {
-      if (state.ipodSubView === "add") {
+      if (state.ipodBgPromptOpen) {
+        chooseBackgroundMusicMode(true);
+        return;
+      }
+      if (state.ipodThemeModalOpen) {
+        const order = ["silver", "black", "u2", "cancel"];
+        applyIpodDeviceTheme(order[state.ipodThemeChoiceIndex] || "cancel");
+        return;
+      }
+      if (state.ipodSubView === "menu") {
+        selectIpodRootMenu(state.ipodMenuIndex);
+      } else if (state.ipodSubView === "add") {
         triggerIpodMusicPicker();
-      } else if (state.ipodSubView === "library" && state.ipodTracks[state.ipodListIndex]) {
-        playIpodTrackAtIndex(state.ipodListIndex);
+      } else if (state.ipodSubView === "library") {
+        const vis = getVisibleIpodTracks();
+        const chosen = vis[state.ipodListIndex];
+        if (chosen) {
+          const realIdx = state.ipodTracks.findIndex(t => t.id === chosen.id);
+          const targetIdx = realIdx >= 0 ? realIdx : 0;
+          const isCurrentPlaying =
+            targetIdx === state.ipodCurrentIndex &&
+            Boolean(ipodAudioEl.src) &&
+            !ipodAudioEl.paused &&
+            state.ipodPlaying;
+          if (isCurrentPlaying) {
+            openActiveTrackInPlayerWithoutReset();
+          } else {
+            playIpodTrackAtIndex(targetIdx);
+          }
+        }
       } else if (state.ipodSubView === "player") {
         ipodHandlePlayButtonClick();
       }
@@ -2127,11 +3132,17 @@
       const frame = document.getElementById("ipod-cover-frame");
       const img = document.getElementById("ipod-cover-img");
       const fallback = document.getElementById("ipod-cover-fallback");
+      const bigBox = document.getElementById("ipod-big-cover-box");
+      const bigImg = document.getElementById("ipod-big-cover-img");
+      const bigFallback = document.getElementById("ipod-big-cover-fallback");
       const tr = state.ipodTracks[state.ipodCurrentIndex];
 
       IPOD_DEFAULT_COVERS.forEach(cls => frame.classList.remove(...cls.split(" ")));
       const gradCls = IPOD_DEFAULT_COVERS[(state.ipodCurrentIndex + state.ipodFxMode) % IPOD_DEFAULT_COVERS.length];
       frame.classList.add(...gradCls.split(" "));
+
+      const icons = ["🎧", "🎵", "📻", "💿", "⚡", "🎶"];
+      const emoji = icons[(state.ipodCurrentIndex + state.ipodFxMode) % icons.length];
 
       if (tr && tr.coverUrl) {
         img.src = tr.coverUrl;
@@ -2141,8 +3152,22 @@
         img.classList.add("hidden");
         img.removeAttribute("src");
         fallback.classList.remove("hidden");
-        const icons = ["🎧", "🎵", "📻", "💿"];
-        fallback.textContent = icons[(state.ipodCurrentIndex + state.ipodFxMode) % icons.length];
+        fallback.textContent = emoji;
+      }
+
+      if (bigBox && bigImg && bigFallback) {
+        IPOD_DEFAULT_COVERS.forEach(cls => bigBox.classList.remove(...cls.split(" ")));
+        bigBox.classList.add(...gradCls.split(" "));
+        if (tr && tr.coverUrl) {
+          bigImg.src = tr.coverUrl;
+          bigImg.classList.remove("hidden");
+          bigFallback.classList.add("hidden");
+        } else {
+          bigImg.classList.add("hidden");
+          bigImg.removeAttribute("src");
+          bigFallback.classList.remove("hidden");
+          bigFallback.textContent = emoji;
+        }
       }
     }
 
@@ -2152,6 +3177,7 @@
       const timeEl = document.getElementById("ipod-time-label");
       const volBadge = document.getElementById("ipod-vol-badge");
       const fxLabel = document.getElementById("ipod-fx-label");
+      const fullCoverStage = document.getElementById("ipod-full-cover-stage");
       const bars = document.querySelectorAll("#ipod-eq-bars .eq-bar");
 
       const tr = state.ipodTracks[state.ipodCurrentIndex];
@@ -2165,8 +3191,12 @@
         statusEl.textContent = "AÑADE MÚSICA";
       }
 
+      const isCoverMode = state.ipodFxMode === 5;
+      if (ipodWaveCanvas) ipodWaveCanvas.classList.toggle("hidden", isCoverMode);
+      if (fullCoverStage) fullCoverStage.classList.toggle("hidden", !isCoverMode);
+
       if (volBadge) volBadge.textContent = `VOL ${Math.round(state.ipodVolume * 100)}%`;
-      if (fxLabel) fxLabel.textContent = IPOD_FX_NAMES[state.ipodFxMode % IPOD_FX_NAMES.length];
+      if (fxLabel) fxLabel.textContent = `${IPOD_FX_NAMES[state.ipodFxMode % IPOD_FX_NAMES.length]} • ◀SWIPE▶`;
       timeEl.textContent = `${formatSec(ipodAudioEl.currentTime)} / ${formatSec(ipodAudioEl.duration)}`;
       updateIpodCoverUI();
       updateIpodBadgeCount();
@@ -2178,12 +3208,22 @@
     }
 
     ipodAudioEl.addEventListener("timeupdate", updateIpodPlayerUI);
+    ipodAudioEl.addEventListener("pause", () => {
+      if (state.ipodPlaying) {
+        state.ipodPlaying = false;
+        state.ipodBackgroundMusic = false;
+        updateIpodPlayerUI();
+        syncWiiBackgroundMusic();
+      }
+    });
     ipodAudioEl.addEventListener("ended", () => {
       if (state.ipodTracks.length > 0) {
         playIpodTrackAtIndex(state.ipodCurrentIndex + 1);
       } else {
         state.ipodPlaying = false;
+        state.ipodBackgroundMusic = false;
         updateIpodPlayerUI();
+        syncWiiBackgroundMusic();
       }
     });
 
@@ -2195,45 +3235,173 @@
         return;
       }
 
-      let activeRow = null;
-      state.ipodTracks.forEach((tr, idx) => {
-        const sel = idx === state.ipodListIndex;
-        const playingThis = idx === state.ipodCurrentIndex && state.ipodPlaying;
-        const row = document.createElement("div");
-        row.className = `px-2 py-1 rounded border flex items-center justify-between gap-1.5 shrink-0 cursor-pointer ${
-          sel ? "border-orange-400 bg-orange-950/70 text-white" : "border-zinc-800 bg-zinc-900/90 text-zinc-300"
-        }`;
-        row.innerHTML = `
-          <div class="truncate min-w-0 flex items-center gap-1.5">
-            ${tr.coverUrl ? `<img src="${tr.coverUrl}" class="w-4 h-4 rounded-sm object-cover shrink-0" />` : `<span class="text-[9px]">♪</span>`}
-            <span class="pixel-font text-[5.5px] text-orange-300">${playingThis ? "▶" : `${idx + 1}.`}</span>
-            <span class="text-[9.5px] font-bold truncate">${escapeHtml(tr.name)}</span>
+      const visibleList = getVisibleIpodTracks();
+      if (visibleList.length === 0) {
+        const activePl = getActiveIpodPlaylistObj();
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-2 border border-dashed border-zinc-400 rounded">
+            <div class="text-[9.5px] font-bold text-zinc-700 mb-1">Lista "${escapeHtml(activePl ? activePl.name : "")}" vacía</div>
+            <button type="button" onclick="state.ipodActivePlaylistId='all';state.ipodListIndex=0;renderIpodPlaylistsBar();renderIpodPlaylist();"
+              class="px-2 py-0.5 rounded bg-blue-600 text-[8.5px] font-bold text-white">Ver todas</button>
           </div>
-          <span class="pixel-font text-[5.5px] text-orange-300 shrink-0">[A]</span>
         `;
-        row.onclick = () => {
-          state.ipodListIndex = idx;
-          playIpodTrackAtIndex(idx);
+        return;
+      }
+
+      if (state.ipodListIndex >= visibleList.length) state.ipodListIndex = 0;
+
+      let activeRow = null;
+      const customPlaylists = state.ipodPlaylists.filter(p => p.id !== "all");
+
+      visibleList.forEach((tr, idx) => {
+        const realIdx = state.ipodTracks.findIndex(t => t.id === tr.id);
+        const sel = idx === state.ipodListIndex;
+        const isCurrentTrack = realIdx === state.ipodCurrentIndex && Boolean(ipodAudioEl.src);
+        const playingThis = isCurrentTrack && state.ipodPlaying && !ipodAudioEl.paused;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = `relative overflow-hidden rounded shrink-0 ${
+          sel ? "classic-ipod-active-row" : (playingThis ? "classic-ipod-playing-row text-blue-950 border-b border-blue-200" : "bg-white text-zinc-900 border-b border-zinc-200")
+        }`;
+
+        const card = document.createElement("div");
+        card.className = `relative z-10 px-2 py-1 flex items-center justify-between gap-1 ${
+          sel ? "classic-ipod-active-row" : (playingThis ? "classic-ipod-playing-row text-blue-950" : "bg-white text-zinc-900")
+        }`;
+
+        const firstCustom = customPlaylists[0];
+        const inFirstCustom = firstCustom ? firstCustom.trackIds.includes(tr.id) : false;
+        const statusBadge = playingThis
+          ? `<span class="px-1 py-0.2 rounded text-[7px] font-extrabold ${sel ? "bg-white text-blue-700" : "bg-blue-600 text-white"}">SONANDO</span>`
+          : (isCurrentTrack ? `<span class="px-1 py-0.2 rounded text-[7px] font-bold ${sel ? "bg-white/25 text-white" : "bg-zinc-200 text-zinc-700"}">PAUSA</span>` : "");
+
+        card.innerHTML = `
+          <div class="truncate min-w-0 flex items-center gap-1.5">
+            ${tr.coverUrl ? `<img src="${tr.coverUrl}" class="w-4 h-4 rounded-sm object-cover shrink-0 ${playingThis ? "ring-1 ring-blue-500" : ""}" />` : `<span class="text-[9px] ${playingThis ? "text-blue-600 font-black" : ""}">${playingThis ? "♪" : "♪"}</span>`}
+            <span class="text-[8.5px] font-extrabold opacity-85">${playingThis ? "▶" : `${idx + 1}.`}</span>
+            <span class="text-[9.5px] ${playingThis ? "font-extrabold" : "font-bold"} truncate">${escapeHtml(tr.name)}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${statusBadge}
+            ${firstCustom ? `<button type="button" class="ipod-add-pl-btn px-1 py-0.2 rounded ${inFirstCustom ? "bg-emerald-600 text-white" : (sel ? "bg-white/20 text-white" : "bg-zinc-200 text-zinc-800")} text-[7.5px] font-extrabold" title="Agregar/quitar de ${escapeHtml(firstCustom.name)}">${inFirstCustom ? "✓Lista" : "+Lista"}</button>` : ""}
+            <span class="text-[9px] font-black opacity-75">›</span>
+          </div>
+        `;
+
+        const addPlBtn = card.querySelector(".ipod-add-pl-btn");
+        if (addPlBtn && firstCustom) {
+          addPlBtn.addEventListener("touchstart", (ev) => ev.stopPropagation(), { passive: true });
+          addPlBtn.addEventListener("mousedown", (ev) => ev.stopPropagation());
+          addPlBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            state.ipodListIndex = idx;
+            toggleTrackInCustomPlaylist(tr.id, firstCustom.id);
+          };
+        }
+
+        let startX = 0;
+        let startY = 0;
+        let movedGesture = false;
+        let pointerActive = false;
+
+        const onPointerDown = (e) => {
+          if (e.target && e.target.closest(".ipod-add-pl-btn")) return;
+          const pt = e.touches ? e.touches[0] : e;
+          pointerActive = true;
+          movedGesture = false;
+          startX = pt.clientX;
+          startY = pt.clientY;
         };
-        container.appendChild(row);
-        if (sel) activeRow = row;
+
+        const onPointerMove = (e) => {
+          if (!pointerActive) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const rawDx = pt.clientX - startX;
+          const rawDy = pt.clientY - startY;
+          if (Math.abs(rawDx) > 8 || Math.abs(rawDy) > 8) movedGesture = true;
+        };
+
+        const onPointerUp = () => {
+          if (!pointerActive) return;
+          pointerActive = false;
+          if (!movedGesture) {
+            state.ipodListIndex = idx;
+            const targetIdx = realIdx >= 0 ? realIdx : 0;
+            const isAlreadyPlaying =
+              targetIdx === state.ipodCurrentIndex &&
+              Boolean(ipodAudioEl.src) &&
+              !ipodAudioEl.paused &&
+              state.ipodPlaying;
+            if (isAlreadyPlaying) {
+              openActiveTrackInPlayerWithoutReset();
+            } else {
+              playIpodTrackAtIndex(targetIdx);
+            }
+          }
+        };
+
+        const onPointerCancel = () => {
+          pointerActive = false;
+          movedGesture = true;
+        };
+
+        card.addEventListener("touchstart", onPointerDown, { passive: true });
+        card.addEventListener("touchmove", onPointerMove, { passive: true });
+        card.addEventListener("touchend", onPointerUp);
+        card.addEventListener("touchcancel", onPointerCancel);
+        card.addEventListener("mousedown", onPointerDown);
+        card.addEventListener("mousemove", onPointerMove);
+        card.addEventListener("mouseup", onPointerUp);
+        card.addEventListener("mouseleave", onPointerCancel);
+
+        wrapper.appendChild(card);
+        container.appendChild(wrapper);
+        if (sel) activeRow = wrapper;
       });
 
       centerElementInScrollContainer(container, activeRow);
     }
+
+    (function setupIpodVisualizerSwipe() {
+      const stage = document.getElementById("ipod-vis-stage");
+      if (!stage) return;
+      let startX = 0;
+      let tracking = false;
+
+      const onDown = (e) => {
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        tracking = true;
+      };
+      const onUp = (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const pt = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : e;
+        const dx = pt.clientX - startX;
+        if (Math.abs(dx) >= 24) {
+          cycleIpodVisualMode(dx < 0 ? 1 : -1);
+        }
+      };
+
+      stage.addEventListener("touchstart", onDown, { passive: true });
+      stage.addEventListener("touchend", onUp, { passive: true });
+      stage.addEventListener("mousedown", onDown);
+      stage.addEventListener("mouseup", onUp);
+    })();
 
     function startIpodWaveVisualizer() {
       stopIpodWaveVisualizer();
       let phase = 0;
       const draw = (now) => {
         if (state.currentScreen !== "ipod") return;
-        const rect = ipodWaveCanvas.getBoundingClientRect();
-        const cw = Math.max(120, Math.floor(rect.width || 220));
-        const ch = Math.max(28, Math.floor(rect.height || 44));
-        if (ipodWaveCanvas.width !== cw || ipodWaveCanvas.height !== ch) {
-          ipodWaveCanvas.width = cw;
-          ipodWaveCanvas.height = ch;
+        if (state.ipodFxMode === 5) {
+          ipodVisRaf = requestAnimationFrame(draw);
+          return;
         }
+        const m = updateCachedCanvasSize(ipodWaveCanvas, canvasMetrics.ipod, 120, 28);
+        const cw = m.w;
+        const ch = m.h;
+        const dpr = m.dpr;
 
         const speed = state.ipodPlaying ? 0.16 : 0.025;
         const amp = state.ipodPlaying ? ch * 0.38 : ch * 0.08;
@@ -2242,29 +3410,33 @@
         ipodWaveCtx.clearRect(0, 0, cw, ch);
 
         if (state.ipodFxMode === 0) {
-          ipodWaveCtx.strokeStyle = "rgba(251, 146, 60, 0.18)";
-          ipodWaveCtx.lineWidth = 1;
+          ipodWaveCtx.strokeStyle = "rgba(56, 189, 248, 0.2)";
+          ipodWaveCtx.lineWidth = 1 * dpr;
           ipodWaveCtx.beginPath();
           ipodWaveCtx.moveTo(0, ch / 2);
           ipodWaveCtx.lineTo(cw, ch / 2);
           ipodWaveCtx.stroke();
 
-          ipodWaveCtx.strokeStyle = "#fb923c";
-          ipodWaveCtx.lineWidth = 2;
+          ipodWaveCtx.strokeStyle = "#38bdf8";
+          ipodWaveCtx.lineWidth = 2 * dpr;
           ipodWaveCtx.beginPath();
-          for (let x = 0; x <= cw; x += 3) {
-            const pulse = Math.sin(x * 0.055 + phase) * Math.cos(x * 0.02 - phase * 0.7);
+          const stepX = Math.max(3, Math.floor(3 * dpr));
+          for (let x = 0; x <= cw; x += stepX) {
+            const nx = x / dpr;
+            const pulse = Math.sin(nx * 0.055 + phase) * Math.cos(nx * 0.02 - phase * 0.7);
             const y = ch / 2 + pulse * amp;
             if (x === 0) ipodWaveCtx.moveTo(x, y);
             else ipodWaveCtx.lineTo(x, y);
           }
           ipodWaveCtx.stroke();
 
-          ipodWaveCtx.strokeStyle = "rgba(253, 224, 71, 0.7)";
-          ipodWaveCtx.lineWidth = 1.2;
+          ipodWaveCtx.strokeStyle = "rgba(147, 197, 253, 0.75)";
+          ipodWaveCtx.lineWidth = 1.2 * dpr;
           ipodWaveCtx.beginPath();
-          for (let x = 0; x <= cw; x += 4) {
-            const pulse2 = Math.sin(x * 0.09 - phase * 1.3 + (now || 0) * 0.002);
+          const stepX2 = Math.max(4, Math.floor(4 * dpr));
+          for (let x = 0; x <= cw; x += stepX2) {
+            const nx = x / dpr;
+            const pulse2 = Math.sin(nx * 0.09 - phase * 1.3 + (now || 0) * 0.002);
             const y = ch / 2 + pulse2 * (amp * 0.58);
             if (x === 0) ipodWaveCtx.moveTo(x, y);
             else ipodWaveCtx.lineTo(x, y);
@@ -2272,29 +3444,55 @@
           ipodWaveCtx.stroke();
         } else if (state.ipodFxMode === 1) {
           const cols = 22;
-          const gap = 2;
-          const barW = Math.max(2, (cw - cols * gap) / cols);
+          const gap = 2 * dpr;
+          const barW = Math.max(2 * dpr, (cw - cols * gap) / cols);
           for (let i = 0; i < cols; i++) {
             const norm = Math.abs(Math.sin(i * 0.42 + phase * 1.4));
-            const bh = state.ipodPlaying ? Math.max(3, norm * (ch * 0.44)) : 3;
+            const bh = state.ipodPlaying ? Math.max(3 * dpr, norm * (ch * 0.44)) : 3 * dpr;
             const bx = i * (barW + gap);
-            ipodWaveCtx.fillStyle = i % 2 === 0 ? "#fb923c" : "#facc15";
+            ipodWaveCtx.fillStyle = i % 2 === 0 ? "#38bdf8" : "#60a5fa";
             ipodWaveCtx.fillRect(bx, ch / 2 - bh, barW, bh * 2);
           }
-        } else {
+        } else if (state.ipodFxMode === 2) {
           const cx = cw / 2;
           const cy = ch / 2;
-          const maxR = Math.min(cx, cy) - 2;
+          const maxR = Math.min(cx, cy) - 2 * dpr;
           const rings = 4;
           for (let r = 1; r <= rings; r++) {
             const beat = state.ipodPlaying ? Math.abs(Math.sin(phase * 1.5 + r * 0.7)) : 0.2;
-            const rad = Math.max(2, (r / rings) * maxR * (0.45 + beat * 0.55));
-            ipodWaveCtx.strokeStyle = r % 2 === 0 ? "#fb923c" : "#fde047";
-            ipodWaveCtx.lineWidth = 1.6;
+            const rad = Math.max(2 * dpr, (r / rings) * maxR * (0.45 + beat * 0.55));
+            ipodWaveCtx.strokeStyle = r % 2 === 0 ? "#38bdf8" : "#93c5fd";
+            ipodWaveCtx.lineWidth = 1.6 * dpr;
             ipodWaveCtx.beginPath();
             ipodWaveCtx.arc(cx, cy, rad, 0, Math.PI * 2);
             ipodWaveCtx.stroke();
           }
+        } else if (state.ipodFxMode === 3) {
+          const cols = 16;
+          const gap = 3 * dpr;
+          const barW = Math.max(3 * dpr, (cw - cols * gap) / cols);
+          for (let i = 0; i < cols; i++) {
+            const v = state.ipodPlaying ? Math.abs(Math.sin(i * 0.65 + phase * 1.7)) : 0.15;
+            const bh = Math.max(3 * dpr, v * (ch - 4 * dpr));
+            const bx = i * (barW + gap);
+            const by = ch - bh - 1 * dpr;
+            ipodWaveCtx.fillStyle = v > 0.72 ? "#60a5fa" : v > 0.42 ? "#38bdf8" : "#34d399";
+            ipodWaveCtx.fillRect(bx, by, barW, bh);
+          }
+        } else {
+          const pts = 28;
+          ipodWaveCtx.strokeStyle = "#38bdf8";
+          ipodWaveCtx.lineWidth = 1.8 * dpr;
+          ipodWaveCtx.beginPath();
+          for (let i = 0; i <= pts; i++) {
+            const t = i / pts;
+            const x = t * cw;
+            const wave = Math.sin(t * Math.PI * 4 + phase * 1.3) * (state.ipodPlaying ? ch * 0.25 : ch * 0.05);
+            const y = ch * 0.65 + wave - t * ch * 0.25;
+            if (i === 0) ipodWaveCtx.moveTo(x, y);
+            else ipodWaveCtx.lineTo(x, y);
+          }
+          ipodWaveCtx.stroke();
         }
 
         ipodVisRaf = requestAnimationFrame(draw);
@@ -2309,46 +3507,92 @@
       }
     }
 
+    /* ==================== RUEDA CIRCULAR SENSIBLE DESDE EL PRIMER GIRO ==================== */
     (function setupIpodWheelGestures() {
       const wheel = document.getElementById("ipod-wheel");
       if (!wheel) return;
       let lastAngle = null;
+      let lastMoveTime = 0;
       let accumAngle = 0;
+      let lastStepTime = 0;
 
-      const getAngle = (e) => {
+      const getAngleFromPoint = (clientX, clientY) => {
         const r = wheel.getBoundingClientRect();
-        const pt = e.touches ? e.touches[0] : e;
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
-        return Math.atan2(pt.clientY - cy, pt.clientX - cx);
+        return Math.atan2(clientY - cy, clientX - cx);
+      };
+
+      const applyWheelDeltaSteps = (dir, steps, angularSpeedRadPerSec) => {
+        if (steps <= 0) return;
+        playWheelTick();
+
+        if (state.ipodThemeModalOpen) {
+          state.ipodThemeChoiceIndex = (state.ipodThemeChoiceIndex + dir * steps + 40) % 4;
+          updateIpodThemeModalHighlight();
+          return;
+        }
+
+        if (state.ipodSubView === "menu") {
+          const total = IPOD_ROOT_MENU_META.length;
+          state.ipodMenuIndex = (state.ipodMenuIndex + dir * steps + total * 10) % total;
+          updateIpodRootMenuUI();
+        } else if (state.ipodSubView === "library") {
+          const vis = getVisibleIpodTracks();
+          if (vis.length > 0) {
+            state.ipodListIndex = (state.ipodListIndex + dir * steps + vis.length * 10) % vis.length;
+            renderIpodPlaylist();
+          }
+        } else if (state.ipodSubView === "player") {
+          const speedBoost = angularSpeedRadPerSec > 10 ? 1.5 : 1.0;
+          adjustIpodVolumeByDelta(dir * steps * 0.05 * speedBoost);
+        }
       };
 
       const onDown = (e) => {
         if (e.target && e.target.closest("button")) return;
-        lastAngle = getAngle(e);
+        ensureAudio();
+        const pt = (e.touches && e.touches[0]) ? e.touches[0] : e;
+        lastAngle = getAngleFromPoint(pt.clientX, pt.clientY);
+        lastMoveTime = performance.now();
+        lastStepTime = 0;
         accumAngle = 0;
       };
 
       const onMove = (e) => {
-        if (lastAngle === null) return;
-        const ang = getAngle(e);
+        const pt = (e.touches && e.touches[0]) ? e.touches[0] : e;
+        if (!pt || typeof pt.clientX !== "number") return;
+        const now = performance.now();
+        const ang = getAngleFromPoint(pt.clientX, pt.clientY);
+
+        if (lastAngle === null) {
+          lastAngle = ang;
+          lastMoveTime = now;
+          accumAngle = 0;
+          return;
+        }
+
         let diff = ang - lastAngle;
         if (diff > Math.PI) diff -= Math.PI * 2;
         if (diff < -Math.PI) diff += Math.PI * 2;
+
+        const dtSec = Math.max(0.008, (now - lastMoveTime) / 1000);
+        const angularSpeed = Math.abs(diff) / dtSec;
+
         lastAngle = ang;
+        lastMoveTime = now;
         accumAngle += diff;
 
-        const stepThreshold = 0.34;
-        if (Math.abs(accumAngle) >= stepThreshold) {
+        const baseStepAngle = 0.12;
+        if (Math.abs(accumAngle) >= baseStepAngle) {
           const dir = accumAngle > 0 ? 1 : -1;
-          accumAngle = 0;
-
-          if (state.ipodSubView === "library" && state.ipodTracks.length > 0) {
-            state.ipodListIndex = (state.ipodListIndex + dir + state.ipodTracks.length) % state.ipodTracks.length;
-            renderIpodPlaylist();
-            playBlip();
-          } else if (state.ipodSubView === "player") {
-            adjustIpodVolumeByDelta(dir * 0.07);
+          const rawSteps = Math.floor(Math.abs(accumAngle) / baseStepAngle);
+          const velocityMult = angularSpeed > 14 ? 3 : (angularSpeed > 7.5 ? 2 : 1);
+          const steps = Math.min(6, Math.max(1, rawSteps * velocityMult));
+          accumAngle -= dir * rawSteps * baseStepAngle;
+          if (now - lastStepTime >= 16) {
+            lastStepTime = now;
+            applyWheelDeltaSteps(dir, steps, angularSpeed);
           }
         }
       };
@@ -2397,6 +3641,7 @@
       try {
         localStorage.removeItem(SETTINGS_STORAGE_KEY);
         localStorage.removeItem(LINKS_STORAGE_KEY);
+        localStorage.removeItem(IPOD_PLAYLISTS_KEY);
         localStorage.removeItem("simboxx_snake_hi");
       } catch (_) {}
 
@@ -2416,12 +3661,19 @@
       state.monochrome = false;
       state.muted = false;
       state.wiiBgmActiveIndex = 0;
+      state.wiiBgmOff = false;
       state.wiiBgmTracks = [];
       state.ipodTracks = [];
+      state.ipodPlaylists = [{ id: "all", name: "Todas", trackIds: [] }];
+      state.ipodActivePlaylistId = "all";
+      state.ipodBackgroundMusic = false;
       state.ipodCurrentIndex = 0;
       state.ipodPlaying = false;
       state.ipodVolume = 0.85;
       state.ipodFxMode = 0;
+      state.ipodMenuIndex = 0;
+      state.ipodDeviceTheme = "silver";
+      applyIpodDeviceThemeClass();
       state.menuIndex = 0;
       state.settingsIndex = 0;
       state.stationSystem = "gb";
@@ -2456,19 +3708,20 @@
       if (lcd && slot && lcd.parentElement !== slot) {
         slot.appendChild(lcd);
       }
+      markCanvasMetricsDirty();
     }
 
     function setGameFullscreenView(active) {
       const lcd = document.getElementById("lcd-container");
       if (active) {
         lcd.classList.add("game-fullscreen");
-        if (lcd.requestFullscreen) lcd.requestFullscreen().catch(() => {});
       } else {
         lcd.classList.remove("game-fullscreen");
         if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
       }
+      markCanvasMetricsDirty();
     }
 
     function updateShellSearchVisibility() {
@@ -2525,6 +3778,7 @@
         led.classList.add("led-on");
         loadUserSettings();
         loadCustomLinks();
+        loadIpodPlaylists();
         state.loadedRoms = await loadRomsFromDb();
         state.neogeoBiosBuffer = await loadNeogeoBiosFromDb();
         state.wiiBgmTracks = (await loadTracksFromStore(WII_BGM_STORE, false)).slice(0, MAX_WII_BGM_TRACKS);
@@ -2584,6 +3838,7 @@
         document.getElementById("screen-" + id).classList.add("hidden");
       });
       document.getElementById("screen-" + name).classList.remove("hidden");
+      markCanvasMetricsDirty();
       updateShellSearchVisibility();
       if (!state.booting) {
         syncWiiBackgroundMusic();
@@ -3056,6 +4311,7 @@
 
     function promptDeleteRom(rom) {
       pendingDeleteRom = rom;
+      document.getElementById("delete-modal-title").textContent = "¿ELIMINAR ROM?";
       document.getElementById("delete-rom-name").textContent = rom.name;
       document.getElementById("delete-rom-modal").classList.remove("hidden");
       playBlip();
@@ -3063,11 +4319,20 @@
 
     function closeDeleteModal(resetSwipe = true) {
       pendingDeleteRom = null;
+      pendingDeleteIpodTrack = null;
+      document.getElementById("delete-modal-title").textContent = "¿ELIMINAR ROM?";
       document.getElementById("delete-rom-modal").classList.add("hidden");
-      if (resetSwipe && state.stationMode === "memory") renderStationMemoryList();
+      if (resetSwipe) {
+        if (state.stationMode === "memory") renderStationMemoryList();
+        if (state.currentScreen === "ipod" && state.ipodSubView === "library") renderIpodPlaylist();
+      }
     }
 
     document.getElementById("btn-confirm-delete").addEventListener("click", async () => {
+      if (pendingDeleteIpodTrack) {
+        await confirmDeletePendingIpodTrack();
+        return;
+      }
       if (!pendingDeleteRom) return;
       const targetId = pendingDeleteRom.id;
       state.loadedRoms = state.loadedRoms.filter(r => r.id !== targetId);
@@ -3080,6 +4345,10 @@
     });
 
     document.getElementById("btn-cancel-delete").addEventListener("click", () => {
+      if (pendingDeleteIpodTrack) {
+        cancelDeletePendingIpodTrack();
+        return;
+      }
       closeDeleteModal(true);
       playBlip();
     });
@@ -3141,6 +4410,7 @@
         card.className = `relative z-10 px-2 py-1.5 flex items-center justify-between transition-transform duration-150 ${
           active ? "bg-amber-950 text-amber-200" : "bg-zinc-900 text-zinc-300"
         }`;
+        card.style.willChange = "transform";
         const badgeLabel = rom.core === "arcade" ? "ARC" : rom.core.toUpperCase();
         card.innerHTML = `
           <div class="truncate pr-2">
@@ -3175,27 +4445,27 @@
           const rawDy = pt.clientY - startY;
 
           if (Math.abs(rawDx) > 8 || Math.abs(rawDy) > 8) movedGesture = true;
-          if (!horizontalSwipe && Math.abs(rawDx) > 10 && Math.abs(rawDx) > Math.abs(rawDy) * 1.3) horizontalSwipe = true;
+          if (!horizontalSwipe && Math.abs(rawDx) > 12 && Math.abs(rawDx) > Math.abs(rawDy) * 1.5) horizontalSwipe = true;
 
           if (horizontalSwipe) {
             currentX = Math.min(0, Math.max(-68, rawDx));
-            card.style.transform = `translateX(${currentX}px)`;
+            card.style.transform = `translate3d(${currentX}px, 0, 0)`;
           }
         };
 
         const onPointerUp = () => {
           if (!pointerActive) return;
           pointerActive = false;
-          card.style.transition = "transform 150ms ease";
+          card.style.transition = "transform 140ms ease";
 
           if (horizontalSwipe && currentX < -32) {
             currentX = -68;
-            card.style.transform = "translateX(-68px)";
+            card.style.transform = "translate3d(-68px, 0, 0)";
             return;
           }
 
           currentX = 0;
-          card.style.transform = "translateX(0px)";
+          card.style.transform = "translate3d(0, 0, 0)";
 
           if (!movedGesture) {
             state.stationIndex = idx;
@@ -3207,8 +4477,8 @@
           pointerActive = false;
           movedGesture = true;
           currentX = 0;
-          card.style.transition = "transform 150ms ease";
-          card.style.transform = "translateX(0px)";
+          card.style.transition = "transform 140ms ease";
+          card.style.transform = "translate3d(0, 0, 0)";
         };
 
         card.addEventListener("touchstart", onPointerDown, { passive: true });
@@ -3313,7 +4583,7 @@
     /* ==================== SPACE INVADERS ==================== */
     let invadersRunning = false;
     const invCanvas = document.getElementById("invaders-canvas");
-    const invCtx = invCanvas.getContext("2d");
+    const invCtx = invCanvas.getContext("2d", { alpha: false });
 
     let inv = {
       playerX: 110, lives: 3, score: 0, wave: 1,
@@ -3370,14 +4640,11 @@
 
     function invadersLoop() {
       if (!invadersRunning) return;
-      const rect = invCanvas.getBoundingClientRect();
-      if (invCanvas.width !== rect.width || invCanvas.height !== rect.height) {
-        invCanvas.width = rect.width || 240;
-        invCanvas.height = rect.height || 200;
-      }
-
-      const w = invCanvas.width, h = invCanvas.height;
-      const sx = w / 240, sy = h / 200;
+      const m = updateCachedCanvasSize(invCanvas, canvasMetrics.inv, 240, 200);
+      const w = m.w;
+      const h = m.h;
+      const sx = w / 240;
+      const sy = h / 200;
 
       if (!inv.paused && !inv.gameOver) {
         const speed = 2.3;
@@ -3528,7 +4795,7 @@
     /* ==================== SNAKE DX RETRO ==================== */
     let snakeRunning = false;
     const snakeCanvas = document.getElementById("snake-canvas");
-    const snakeCtx = snakeCanvas.getContext("2d");
+    const snakeCtx = snakeCanvas.getContext("2d", { alpha: false });
 
     let snake = {
       cols: 20, rows: 16, body: [], dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 },
@@ -3542,16 +4809,25 @@
         const fx = Math.floor(Math.random() * snake.cols);
         const fy = Math.floor(Math.random() * snake.rows);
         valid = !snake.body.some(seg => seg.x === fx && seg.y === fy);
-        if (valid) snake.food = { x: fx, y: fy };
+        snake.food = { x: fx, y: fy };
+      }
+      if (snake.eatenCount > 0 && snake.eatenCount % 5 === 0 && !snake.bonus) {
+        snake.bonus = {
+          x: Math.floor(Math.random() * snake.cols),
+          y: Math.floor(Math.random() * snake.rows),
+          ttl: 90
+        };
       }
     }
 
     function initSnakeGame() {
-      try { snake.highScore = Number(localStorage.getItem("simboxx_snake_hi") || 0); } catch (_) {}
-      snake.body = [{ x: 6, y: 8 }, { x: 5, y: 8 }, { x: 4, y: 8 }];
+      let savedHi = 0;
+      try { savedHi = Number(localStorage.getItem("simboxx_snake_hi") || 0); } catch (_) {}
+      snake.highScore = savedHi; snake.score = 0; snake.eatenCount = 0;
+      snake.bonus = null; snake.paused = false; snake.gameOver = false;
       snake.dir = { x: 1, y: 0 }; snake.nextDir = { x: 1, y: 0 };
-      snake.score = 0; snake.eatenCount = 0; snake.bonus = null;
-      snake.paused = false; snake.gameOver = false; snake.lastStep = performance.now();
+      snake.body = [{ x: 6, y: 8 }, { x: 5, y: 8 }, { x: 4, y: 8 }];
+      snake.lastStep = performance.now();
       spawnSnakeFood();
     }
 
@@ -3572,93 +4848,315 @@
 
     function snakeLoop(now) {
       if (!snakeRunning) return;
-      const rect = snakeCanvas.getBoundingClientRect();
-      if (snakeCanvas.width !== rect.width || snakeCanvas.height !== rect.height) {
-        snakeCanvas.width = rect.width || 240;
-        snakeCanvas.height = rect.height || 200;
-      }
+      const m = updateCachedCanvasSize(snakeCanvas, canvasMetrics.snake, 240, 200);
+      const w = m.w;
+      const h = m.h;
+      const sx = w / 240;
+      const sy = h / 200;
 
-      const stepMs = Math.max(75, 165 - snake.eatenCount * 4);
+      const stepMs = Math.max(78, 155 - Math.floor(snake.score / 40) * 8);
       if (!snake.paused && !snake.gameOver && now - snake.lastStep >= stepMs) {
         snake.lastStep = now;
         snake.dir = { ...snake.nextDir };
-        const head = {
-          x: (snake.body[0].x + snake.dir.x + snake.cols) % snake.cols,
-          y: (snake.body[0].y + snake.dir.y + snake.rows) % snake.rows
-        };
+        const head = snake.body[0];
+        const nextHead = { x: head.x + snake.dir.x, y: head.y + snake.dir.y };
 
-        if (snake.body.some(seg => seg.x === head.x && seg.y === head.y)) {
+        const hitWall = nextHead.x < 0 || nextHead.x >= snake.cols || nextHead.y < 0 || nextHead.y >= snake.rows;
+        const hitSelf = snake.body.some(seg => seg.x === nextHead.x && seg.y === nextHead.y);
+
+        if (hitWall || hitSelf) {
           snake.gameOver = true;
-          playTone(190, 0.14, "sawtooth", 0, 0.15);
+          playTone(140, 0.25, "sawtooth", 0, 0.16);
         } else {
-          snake.body.unshift(head);
-          if (head.x === snake.food.x && head.y === snake.food.y) {
-            snake.score += 10; snake.eatenCount++;
-            playTone(587.33, 0.06, "square", 0, 0.12);
+          snake.body.unshift(nextHead);
+          const ateFood = nextHead.x === snake.food.x && nextHead.y === snake.food.y;
+          if (ateFood) {
+            snake.score += 10;
+            snake.eatenCount++;
+            if (snake.score > snake.highScore) {
+              snake.highScore = snake.score;
+              try { localStorage.setItem("simboxx_snake_hi", String(snake.highScore)); } catch (_) {}
+            }
+            playTone(660, 0.06, "square", 0, 0.11);
+            playTone(990, 0.08, "square", 0.05, 0.11);
             spawnSnakeFood();
           } else {
             snake.body.pop();
           }
-          if (snake.score > snake.highScore) {
-            snake.highScore = snake.score;
-            try { localStorage.setItem("simboxx_snake_hi", String(snake.highScore)); } catch (_) {}
+          if (snake.bonus) {
+            if (nextHead.x === snake.bonus.x && nextHead.y === snake.bonus.y) {
+              snake.score += 30;
+              if (snake.score > snake.highScore) {
+                snake.highScore = snake.score;
+                try { localStorage.setItem("simboxx_snake_hi", String(snake.highScore)); } catch (_) {}
+              }
+              playTone(880, 0.06, "square", 0, 0.12);
+              playTone(1318.5, 0.1, "square", 0.06, 0.12);
+              snake.bonus = null;
+            } else {
+              snake.bonus.ttl--;
+              if (snake.bonus.ttl <= 0) snake.bonus = null;
+            }
           }
         }
       }
 
-      const w = snakeCanvas.width, h = snakeCanvas.height;
+      snakeCtx.save();
+      snakeCtx.scale(sx, sy);
       snakeCtx.fillStyle = "#9bbc0f";
-      snakeCtx.fillRect(0, 0, w, h);
-      const hudH = 18;
+      snakeCtx.fillRect(0, 0, 240, 200);
       snakeCtx.fillStyle = "#0f380f";
-      snakeCtx.fillRect(0, hudH, w, 2);
       snakeCtx.font = "bold 8px monospace";
-      snakeCtx.fillText(`PTS:${String(snake.score).padStart(4, "0")}  HI:${String(snake.highScore).padStart(4, "0")}`, 60, 12);
+      snakeCtx.fillText(`PTS:${String(snake.score).padStart(3, "0")}  MAX:${String(snake.highScore).padStart(3, "0")}`, 54, 12);
+      snakeCtx.fillRect(8, 16, 224, 2);
 
-      const cellW = Math.floor((w - 8) / snake.cols);
-      const cellH = Math.floor((h - hudH - 8) / snake.rows);
-      const offX = Math.floor((w - cellW * snake.cols) / 2);
-      const offY = hudH + Math.floor((h - hudH - cellH * snake.rows) / 2);
+      const boardX = 12, boardY = 22, cell = 10.8;
+      snakeCtx.strokeStyle = "#0f380f";
+      snakeCtx.lineWidth = 1.5;
+      snakeCtx.strokeRect(boardX - 1, boardY - 1, snake.cols * cell + 2, snake.rows * cell + 2);
 
-      snakeCtx.fillStyle = "#0f380f";
-      snakeCtx.fillRect(offX + snake.food.x * cellW + 2, offY + snake.food.y * cellH + 2, cellW - 4, cellH - 4);
-
+      snakeCtx.fillStyle = "#306230";
+      snakeCtx.fillRect(boardX + snake.food.x * cell + 1.5, boardY + snake.food.y * cell + 1.5, cell - 3, cell - 3);
+      if (snake.bonus) {
+        snakeCtx.fillStyle = "#0f380f";
+        snakeCtx.beginPath();
+        snakeCtx.arc(boardX + snake.bonus.x * cell + cell / 2, boardY + snake.bonus.y * cell + cell / 2, cell * 0.42, 0, Math.PI * 2);
+        snakeCtx.fill();
+      }
       snake.body.forEach((seg, idx) => {
         snakeCtx.fillStyle = idx === 0 ? "#0f380f" : "#306230";
-        snakeCtx.fillRect(offX + seg.x * cellW + 1, offY + seg.y * cellH + 1, cellW - 2, cellH - 2);
+        snakeCtx.fillRect(boardX + seg.x * cell + 1, boardY + seg.y * cell + 1, cell - 2, cell - 2);
       });
 
       if (snake.paused && !state.exitModalOpen) {
-        snakeCtx.fillStyle = "rgba(15, 56, 15, 0.88)";
-        snakeCtx.fillRect(w / 2 - 58, h / 2 - 18, 116, 36);
-        snakeCtx.fillStyle = "#9bbc0f";
-        snakeCtx.font = "bold 9px monospace";
-        snakeCtx.fillText("PAUSA [START]", w / 2 - 42, h / 2 + 3);
-      }
-
-      if (snake.gameOver) {
-        snakeCtx.fillStyle = "rgba(15, 56, 15, 0.92)";
-        snakeCtx.fillRect(w / 2 - 78, h / 2 - 26, 156, 52);
+        snakeCtx.fillStyle = "rgba(15, 56, 15, 0.85)";
+        snakeCtx.fillRect(42, 78, 156, 44);
         snakeCtx.fillStyle = "#9bbc0f";
         snakeCtx.font = "bold 10px monospace";
-        snakeCtx.fillText("FIN DEL JUEGO", w / 2 - 46, h / 2 - 6);
-        snakeCtx.font = "bold 7.5px monospace";
-        snakeCtx.fillText("[A] OTRA VEZ  [SELECT] MENÚ", w / 2 - 68, h / 2 + 12);
+        snakeCtx.fillText("PAUSA - [START]", 68, 104);
+      }
+      if (snake.gameOver) {
+        snakeCtx.fillStyle = "rgba(15, 56, 15, 0.9)";
+        snakeCtx.fillRect(28, 68, 184, 62);
+        snakeCtx.fillStyle = "#9bbc0f";
+        snakeCtx.font = "bold 11px monospace";
+        snakeCtx.fillText("GAME OVER", 82, 88);
+        snakeCtx.font = "bold 8px monospace";
+        snakeCtx.fillText("[A] REINTENTAR   [SELECT] MENÚ", 44, 112);
       }
 
+      snakeCtx.restore();
       requestAnimationFrame(snakeLoop);
     }
 
-    /* ==================== LECTOR DE CARTUCHOS Y EMULADOR ==================== */
+    /* ==================== EMULADOR RETRO (EMULATORJS + ZIP + NEO GEO) ==================== */
+    let activeRomBlobUrl = null;
+    let activeBiosBlobUrl = null;
+    let activeEjsScriptEl = null;
+
+    function triggerRomPicker() {
+      const inp = document.getElementById("rom-file-input");
+      inp.value = "";
+      inp.click();
+    }
+
+    function detectCoreFromFilename(filename) {
+      const lower = (filename || "").toLowerCase();
+      if (lower.endsWith(".gbc")) return "gbc";
+      if (lower.endsWith(".gb")) return "gb";
+      if (lower.endsWith(".gba")) return "gba";
+      if (lower.endsWith(".nes")) return "nes";
+      if (lower.endsWith(".sfc") || lower.endsWith(".smc")) return "snes";
+      if (lower.endsWith(".zip")) return "arcade";
+      return state.stationSystem === "ipod" ? "gb" : state.stationSystem;
+    }
+
+    const ROM_EXT_REGEX = /\.(gb|gbc|gba|nes|sfc|smc)$/i;
+    const ARCADE_ROM_EXT_REGEX = /\.(zip|rom|bin|000|001|002|003|004|005|006|007|008|009|010|chd|iso|cue)$/i;
+
+    function setZipProgress(pct, labelText) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      const bar = document.getElementById("zip-progress-bar");
+      const pctEl = document.getElementById("zip-progress-pct");
+      const fileEl = document.getElementById("zip-progress-file");
+      if (bar) bar.style.width = `${clamped}%`;
+      if (pctEl) pctEl.textContent = `${clamped}%`;
+      if (fileEl && labelText) fileEl.textContent = labelText;
+    }
+
+    async function extractRomEntriesFromZip(zipFile, targetCore) {
+      if (typeof JSZip === "undefined") {
+        throw new Error("JSZip no disponible");
+      }
+      setZipProgress(10, `Leyendo ${zipFile.name}...`);
+      const zip = await JSZip.loadAsync(zipFile, (meta) => {
+        setZipProgress(10 + (meta.percent || 0) * 0.35, `Leyendo ${zipFile.name}...`);
+      });
+
+      const entries = [];
+      zip.forEach((relativePath, fileObj) => {
+        if (fileObj.dir) return;
+        const cleanName = relativePath.split("/").pop();
+        if (!cleanName || cleanName.startsWith("._") || relativePath.startsWith("__MACOSX/")) return;
+        entries.push({ path: relativePath, name: cleanName, fileObj });
+      });
+
+      const consoleEntries = entries.filter(e => ROM_EXT_REGEX.test(e.name));
+      const extracted = [];
+
+      if (consoleEntries.length > 0) {
+        const total = consoleEntries.length;
+        for (let i = 0; i < total; i++) {
+          const entry = consoleEntries[i];
+          const basePct = 45 + (i / total) * 52;
+          setZipProgress(basePct, `Extrayendo ${entry.name}...`);
+          const buf = await entry.fileObj.async("arraybuffer", (m) => {
+            setZipProgress(basePct + ((m.percent || 0) / 100) * (52 / total), `Extrayendo ${entry.name}...`);
+          });
+          if (buf && buf.byteLength > 0) {
+            const detected = detectCoreFromFilename(entry.name);
+            const core = (targetCore && targetCore !== "arcade") ? targetCore : detected;
+            extracted.push({
+              id: `${core}::${entry.name}::${buf.byteLength}`,
+              name: entry.name.replace(/\.[^/.]+$/, ""),
+              core,
+              fileName: entry.name,
+              buffer: buf
+            });
+          }
+        }
+        return extracted;
+      }
+
+      const rawBuf = await readFileToArrayBufferSafe(zipFile);
+      if (rawBuf && rawBuf.byteLength > 0) {
+        const lowerZip = (zipFile.name || "").toLowerCase();
+        if (lowerZip === "neogeo.zip" || lowerZip.endsWith("/neogeo.zip")) {
+          state.neogeoBiosBuffer = rawBuf;
+          await saveNeogeoBiosToDb(rawBuf);
+        }
+        const detectedCore = (targetCore === "arcade" || entries.some(e => ARCADE_ROM_EXT_REGEX.test(e.name)))
+          ? "arcade"
+          : (targetCore || "arcade");
+        const ngInfo = detectedCore === "arcade" ? detectNeoGeoGameFromFilename(zipFile.name) : null;
+        const displayName = (ngInfo && ngInfo.matched)
+          ? `${ngInfo.code} (${ngInfo.title})`
+          : zipFile.name.replace(/\.[^/.]+$/, "");
+        extracted.push({
+          id: `${detectedCore}::${zipFile.name}::${rawBuf.byteLength}`,
+          name: displayName,
+          realTitle: ngInfo ? ngInfo.title : displayName,
+          core: detectedCore,
+          fileName: zipFile.name,
+          buffer: rawBuf
+        });
+      }
+
+      setZipProgress(100, "Completado");
+      return extracted;
+    }
+
+    document.getElementById("rom-file-input").addEventListener("change", async function (e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (!files.length) return;
+
+      const totalIncomingBytes = files.reduce((sum, f) => sum + (f.size || 0), 0);
+      await runWithStorageGuard(totalIncomingBytes, async () => {
+        const targetCore = state.stationSystem === "ipod" ? "gb" : state.stationSystem;
+        const collected = [];
+        const hasZip = files.some(f => (f.name || "").toLowerCase().endsWith(".zip"));
+        const overlay = document.getElementById("zip-progress-overlay");
+
+        if (hasZip && overlay) {
+          overlay.classList.remove("hidden");
+          setZipProgress(5, "Preparando descompresión...");
+        }
+
+        try {
+          for (const file of files) {
+            const lower = (file.name || "").toLowerCase();
+            if (lower.endsWith(".zip")) {
+              const fromZip = await extractRomEntriesFromZip(file, targetCore);
+              collected.push(...fromZip);
+            } else {
+              const buf = await readFileToArrayBufferSafe(file);
+              if (buf && buf.byteLength > 0) {
+                const detected = detectCoreFromFilename(file.name);
+                const core = (targetCore && targetCore !== "arcade") ? targetCore : detected;
+                collected.push({
+                  id: `${core}::${file.name}::${buf.byteLength}`,
+                  name: file.name.replace(/\.[^/.]+$/, ""),
+                  core,
+                  fileName: file.name,
+                  buffer: buf
+                });
+              }
+            }
+          }
+        } catch (_) {
+          for (const file of files) {
+            try {
+              const buf = await readFileToArrayBufferSafe(file);
+              if (buf && buf.byteLength > 0) {
+                const detected = detectCoreFromFilename(file.name);
+                const core = (targetCore && targetCore !== "arcade") ? targetCore : detected;
+                collected.push({
+                  id: `${core}::${file.name}::${buf.byteLength}`,
+                  name: file.name.replace(/\.[^/.]+$/, ""),
+                  core,
+                  fileName: file.name,
+                  buffer: buf
+                });
+              }
+            } catch (_) {}
+          }
+        } finally {
+          if (overlay) overlay.classList.add("hidden");
+        }
+
+        if (collected.length > 0) {
+          const byId = new Map(state.loadedRoms.map(r => [r.id, r]));
+          for (const item of collected) {
+            if (STATION_SYSTEMS.includes(item.core) && item.core !== "ipod") {
+              byId.set(item.id, item);
+            }
+          }
+          state.loadedRoms = Array.from(byId.values());
+          const savedOk = await saveRomsToDb(collected);
+          state.stationSystem = collected[0].core;
+          state.stationIndex = 0;
+          saveUserSettings();
+          setStationMode("memory", false);
+          refreshStorageMeterUI();
+          playConfirm();
+          showToast(savedOk ? `LISTAS (${collected.length}) • MEMORIA` : `CARGADAS (${collected.length})`);
+        } else {
+          showToast("NO SE ENCONTRÓ ROM VÁLIDA");
+        }
+      });
+    });
+
     let emuErrorWatchdog = null;
-    let activeRomObjectUrl = null;
-    let activeBiosObjectUrl = null;
 
     function destroyEmulatorInstance() {
       if (emuErrorWatchdog) {
         clearTimeout(emuErrorWatchdog);
         emuErrorWatchdog = null;
       }
+      if (activeRomBlobUrl) {
+        try { URL.revokeObjectURL(activeRomBlobUrl); } catch (_) {}
+        activeRomBlobUrl = null;
+      }
+      if (activeBiosBlobUrl) {
+        try { URL.revokeObjectURL(activeBiosBlobUrl); } catch (_) {}
+        activeBiosBlobUrl = null;
+      }
+      if (activeEjsScriptEl && activeEjsScriptEl.parentNode) {
+        activeEjsScriptEl.parentNode.removeChild(activeEjsScriptEl);
+      }
+      activeEjsScriptEl = null;
+
       try {
         if (window.EJS_emulator) {
           if (typeof window.EJS_emulator.pause === "function") window.EJS_emulator.pause(true);
@@ -3669,17 +5167,6 @@
 
       const holder = document.getElementById("emu-holder");
       if (holder) holder.innerHTML = "";
-      const oldScript = document.getElementById("ejs-loader-script");
-      if (oldScript) oldScript.remove();
-
-      if (activeRomObjectUrl) {
-        try { URL.revokeObjectURL(activeRomObjectUrl); } catch (_) {}
-        activeRomObjectUrl = null;
-      }
-      if (activeBiosObjectUrl) {
-        try { URL.revokeObjectURL(activeBiosObjectUrl); } catch (_) {}
-        activeBiosObjectUrl = null;
-      }
 
       delete window.EJS_emulator;
       delete window.EJS_player;
@@ -3690,199 +5177,112 @@
       delete window.EJS_pathtodata;
       delete window.EJS_startOnLoaded;
       delete window.EJS_color;
+      delete window.EJS_volume;
+      delete window.EJS_DEBUG_XX;
       delete window.EJS_onGameStart;
     }
 
-    function detectCoreFromFile(filename, bytes) {
-      const lower = filename.toLowerCase();
-      if (lower.endsWith(".zip")) return "arcade";
-      if (lower.endsWith(".sfc") || lower.endsWith(".smc")) return "snes";
-      if (lower.endsWith(".nes")) return "nes";
-      if (lower.endsWith(".gba")) return "gba";
-      if (lower.endsWith(".gbc")) return "gbc";
-      if (bytes && bytes.length > 0x143) {
-        const flag = bytes[0x143];
-        if (flag === 0x80 || flag === 0xc0) return "gbc";
+    function detectCoreFromBytesAndName(rom) {
+      if (!rom) return "gb";
+      const lower = String(rom.fileName || rom.name || "").toLowerCase();
+      if (lower.endsWith(".zip") || rom.core === "arcade") return "arcade";
+      if (lower.endsWith(".sfc") || lower.endsWith(".smc") || rom.core === "snes") return "snes";
+      if (lower.endsWith(".nes") || rom.core === "nes") return "nes";
+      if (lower.endsWith(".gba") || rom.core === "gba") return "gba";
+      if (lower.endsWith(".gbc") || rom.core === "gbc") return "gbc";
+      if (rom.buffer) {
+        const bytes = new Uint8Array(rom.buffer);
+        if (bytes.length > 0x143) {
+          const flag = bytes[0x143];
+          if (flag === 0x80 || flag === 0xc0) return "gbc";
+        }
       }
-      return "gb";
+      return rom.core || "gb";
     }
 
-    function mapToEjsCore(category, useFallback = false) {
-      if (category === "arcade") return "fbneo";
-      if (category === "snes") return useFallback ? "bsnes" : "snes9x";
-      if (category === "nes") return useFallback ? "nestopia" : "fceumm";
-      if (category === "gba") return useFallback ? "vba_next" : "mgba";
-      if (category === "gbc") return useFallback ? "sameboy" : "gambatte";
-      return useFallback ? "sameboy" : "gambatte";
-    }
-
-    function triggerRomPicker() {
-      const inp = document.getElementById("rom-file-input");
-      inp.value = "";
-      inp.click();
-    }
-
-    function setZipProgress(visible, pct = 0, fileLabel = "") {
-      const overlay = document.getElementById("zip-progress-overlay");
-      const bar = document.getElementById("zip-progress-bar");
-      const pctText = document.getElementById("zip-progress-pct");
-      const fileText = document.getElementById("zip-progress-file");
-      if (!overlay) return;
-      if (!visible) { overlay.classList.add("hidden"); return; }
-      overlay.classList.remove("hidden");
-      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-      bar.style.width = `${clamped}%`;
-      pctText.textContent = `${clamped}%`;
-      if (fileLabel) fileText.textContent = fileLabel;
-    }
-
-    document.getElementById("rom-file-input").addEventListener("change", async function (e) {
-      const files = Array.from(e.target.files || []);
-      e.target.value = "";
-      if (!files.length) return;
-
-      const totalInputBytes = files.reduce((sum, f) => sum + Number(f.size || 0), 0);
-      await runWithStorageGuard(totalInputBytes, async () => {
-        const newlyAdded = [];
-        let biosUpdated = false;
-
-        for (const file of files) {
-          const lower = file.name.toLowerCase();
-          const rawBaseName = file.name.replace(/\.zip$/i, "").split("/").pop();
-
-          if (lower.endsWith(".zip")) {
-            if (rawBaseName.toLowerCase() === "neogeo") {
-              const buf = await file.arrayBuffer();
-              state.neogeoBiosBuffer = buf;
-              await saveNeogeoBiosToDb(buf);
-              biosUpdated = true;
-              continue;
-            }
-
-            let innerConsoleEntries = [];
-            if (window.JSZip) {
-              try {
-                const zip = await JSZip.loadAsync(file);
-                innerConsoleEntries = Object.values(zip.files).filter(entry => {
-                  if (entry.dir) return false;
-                  const el = entry.name.toLowerCase();
-                  return (
-                    el.endsWith(".gb") || el.endsWith(".gbc") || el.endsWith(".gba") ||
-                    el.endsWith(".nes") || el.endsWith(".sfc") || el.endsWith(".smc")
-                  );
-                });
-              } catch (_) { innerConsoleEntries = []; }
-            }
-
-            if (innerConsoleEntries.length > 0) {
-              setZipProgress(true, 10, `Extrayendo ${innerConsoleEntries.length} ROMs...`);
-              for (let i = 0; i < innerConsoleEntries.length; i++) {
-                const entry = innerConsoleEntries[i];
-                const cleanName = entry.name.split("/").pop().replace(/\.(gb|gbc|gba|nes|sfc|smc)$/i, "");
-                setZipProgress(true, 10 + ((i + 1) / innerConsoleEntries.length) * 85, cleanName);
-                const buf = await entry.async("arraybuffer");
-                const coreCat = detectCoreFromFile(entry.name, new Uint8Array(buf));
-                newlyAdded.push({ id: `${coreCat}::${cleanName}::${buf.byteLength}`, name: cleanName, core: coreCat, buffer: buf });
-              }
-              setZipProgress(false);
-            } else {
-              const buf = await file.arrayBuffer();
-              const ngInfo = detectNeoGeoGameFromFilename(rawBaseName);
-              const displayName = ngInfo.matched ? `${ngInfo.code} (${ngInfo.title})` : rawBaseName;
-              newlyAdded.push({
-                id: `arcade::${rawBaseName}::${buf.byteLength}`,
-                name: displayName,
-                realTitle: ngInfo.title,
-                core: "arcade",
-                fileName: `${rawBaseName}.zip`,
-                buffer: buf
-              });
-            }
-          } else if (
-            lower.endsWith(".gb") || lower.endsWith(".gbc") || lower.endsWith(".gba") ||
-            lower.endsWith(".nes") || lower.endsWith(".sfc") || lower.endsWith(".smc")
-          ) {
-            const buf = await file.arrayBuffer();
-            const cleanName = file.name.replace(/\.(gb|gbc|gba|nes|sfc|smc)$/i, "");
-            const coreCat = detectCoreFromFile(file.name, new Uint8Array(buf));
-            newlyAdded.push({ id: `${coreCat}::${cleanName}::${buf.byteLength}`, name: cleanName, core: coreCat, buffer: buf });
-          }
-        }
-
-        if (newlyAdded.length > 0) {
-          const byId = new Map(state.loadedRoms.map(r => [r.id, r]));
-          newlyAdded.forEach(r => byId.set(r.id, r));
-          state.loadedRoms = Array.from(byId.values());
-          await saveRomsToDb(newlyAdded);
-          refreshStorageMeterUI();
-          if (state.powered) {
-            const hasInCurrentTab = newlyAdded.some(r => r.core === state.stationSystem);
-            state.stationSystem = hasInCurrentTab ? state.stationSystem : newlyAdded[0].core;
-            switchScreen("station");
-            setStationMode("memory", false);
-            showToast(biosUpdated ? "ROMS + BIOS NEO GEO OK" : `CARGADAS ${newlyAdded.length} ROMS`);
-          }
-        } else if (biosUpdated) {
-          refreshStorageMeterUI();
-          if (state.stationMode === "memory") renderStationMemoryList();
-          showToast("BIOS NEOGEO.ZIP GUARDADA");
-        }
-      });
-    });
-
-    function retryCurrentRom() {
-      if (state.currentEmbedGame) launchEmbeddedPlayLink(state.currentEmbedGame);
-      else if (state.currentRom) startRealEmulator(state.currentRom, false);
-      else backFromEmulatorToStation();
+    function resolveEmulatorJsCore(rom, useFallbackCore = false) {
+      if (!rom) return useFallbackCore ? "sameboy" : "gambatte";
+      const category = detectCoreFromBytesAndName(rom);
+      if (category === "arcade") {
+        const lower = String(rom.fileName || rom.name || "").toLowerCase();
+        const isNeoGeo = Boolean(NEOGEO_GAME_NAMES[lower.replace(/\.zip$/i, "")]) ||
+          lower.includes("neogeo") || lower.includes("kof") || lower.includes("mslug");
+        return isNeoGeo ? "fbneo" : "mame2003_plus";
+      }
+      if (category === "snes") return useFallbackCore ? "bsnes" : "snes9x";
+      if (category === "nes") return useFallbackCore ? "nestopia" : "fceumm";
+      if (category === "gba") return useFallbackCore ? "vba_next" : "mgba";
+      if (category === "gbc") return useFallbackCore ? "sameboy" : "gambatte";
+      return useFallbackCore ? "sameboy" : "gambatte";
     }
 
     function startRealEmulator(rom, useFallbackCore = false) {
+      if (!rom || !rom.buffer) return;
       stopDpadRepeat();
       stopAllLoops();
       destroyEmulatorInstance();
       setGameFullscreenView(true);
       switchScreen("emu");
 
-      state.currentEmbedGame = null;
       state.currentRom = rom;
-      const coreToUse = mapToEjsCore(rom.core, useFallbackCore);
+      state.currentEmbedGame = null;
 
       const overlay = document.getElementById("emu-status-overlay");
+      const titleEl = document.getElementById("emu-status-title");
+      const msgEl = document.getElementById("emu-status-msg");
+      if (overlay) overlay.classList.add("hidden");
+
       const holder = document.getElementById("emu-holder");
-      overlay.classList.add("hidden");
-      holder.innerHTML = `<div id="game" class="w-full h-full"></div>`;
+      if (holder) holder.innerHTML = `<div id="ejs-game-target" class="w-full h-full"></div>`;
 
-      const mime = rom.core === "arcade" ? "application/zip" : "application/octet-stream";
+      const category = detectCoreFromBytesAndName(rom);
+      const mime = category === "arcade" ? "application/zip" : "application/octet-stream";
       const blob = new Blob([rom.buffer], { type: mime });
-      activeRomObjectUrl = URL.createObjectURL(blob);
+      activeRomBlobUrl = URL.createObjectURL(blob);
 
-      window.EJS_player = "#game";
-      window.EJS_core = coreToUse;
-      window.EJS_gameUrl = activeRomObjectUrl;
+      const ejsCore = resolveEmulatorJsCore(rom, useFallbackCore);
+      window.EJS_player = "#ejs-game-target";
+      window.EJS_core = ejsCore;
       window.EJS_gameName = rom.fileName || rom.name;
+      window.EJS_gameUrl = activeRomBlobUrl;
       window.EJS_pathtodata = EJS_CDN_BASE;
       window.EJS_startOnLoaded = true;
       window.EJS_color = "#0e9aa7";
+      window.EJS_volume = state.muted ? 0 : 1;
+      window.EJS_DEBUG_XX = false;
 
-      if (rom.core === "arcade" && state.neogeoBiosBuffer) {
+      if (category === "arcade" && state.neogeoBiosBuffer) {
         const biosBlob = new Blob([state.neogeoBiosBuffer], { type: "application/zip" });
-        activeBiosObjectUrl = URL.createObjectURL(biosBlob);
-        window.EJS_biosUrl = activeBiosObjectUrl;
+        activeBiosBlobUrl = URL.createObjectURL(biosBlob);
+        window.EJS_biosUrl = activeBiosBlobUrl;
       }
 
       window.EJS_onGameStart = () => {
-        if (emuErrorWatchdog) { clearTimeout(emuErrorWatchdog); emuErrorWatchdog = null; }
-        overlay.classList.add("hidden");
+        if (emuErrorWatchdog) {
+          clearTimeout(emuErrorWatchdog);
+          emuErrorWatchdog = null;
+        }
+        if (overlay) overlay.classList.add("hidden");
+        try {
+          if (window.EJS_emulator && typeof window.EJS_emulator.setVolume === "function") {
+            window.EJS_emulator.setVolume(state.muted ? 0 : 1);
+          }
+        } catch (_) {}
       };
 
       emuErrorWatchdog = setTimeout(() => {
-        const text = holder.innerText || "";
-        if (/error downloading|failed to fetch|wasm|bios/i.test(text) || !holder.querySelector("canvas")) {
-          if (rom.core !== "arcade" && !useFallbackCore) startRealEmulator(rom, true);
-          else {
+        const text = holder ? (holder.innerText || "") : "";
+        const hasCanvas = Boolean(holder && holder.querySelector("canvas"));
+        if (/error downloading|failed to fetch|wasm|bios/i.test(text) || !hasCanvas) {
+          if (category !== "arcade" && !useFallbackCore) {
+            startRealEmulator(rom, true);
+          } else {
             setGameFullscreenView(false);
-            overlay.classList.remove("hidden");
-            document.getElementById("emu-status-msg").textContent = "No se pudo iniciar el cartucho. Reintenta o vuelve a la lista.";
+            if (overlay) {
+              if (titleEl) titleEl.textContent = "LECTOR DE CARTUCHOS";
+              if (msgEl) msgEl.textContent = "No se pudo iniciar el cartucho. Reintenta o vuelve a la lista.";
+              overlay.classList.remove("hidden");
+            }
           }
         }
       }, 25000);
@@ -3890,126 +5290,102 @@
       const script = document.createElement("script");
       script.id = "ejs-loader-script";
       script.src = `${EJS_CDN_BASE}loader.js`;
+      script.async = true;
+      script.onerror = () => {
+        if (emuErrorWatchdog) {
+          clearTimeout(emuErrorWatchdog);
+          emuErrorWatchdog = null;
+        }
+        setGameFullscreenView(false);
+        if (overlay) {
+          if (titleEl) titleEl.textContent = "SIN CONEXIÓN AL NÚCLEO";
+          if (msgEl) msgEl.textContent = `No se pudo cargar el núcleo (${ejsCore.toUpperCase()}) para "${rom.name}".`;
+          overlay.classList.remove("hidden");
+        }
+      };
+      activeEjsScriptEl = script;
       document.body.appendChild(script);
+      playConfirm();
     }
 
-    /* ==================== CONTROLES + SELECT+CRUCETA + CENTRADO CONTINUO ==================== */
-    let dpadRepeatTimeout = null;
+    function retryCurrentRom() {
+      if (state.currentEmbedGame) launchEmbeddedPlayLink(state.currentEmbedGame);
+      else if (state.currentRom) startRealEmulator(state.currentRom, false);
+    }
+
+    /* ==================== CONTROLES ==================== */
+    const KEY_MAP = {
+      ArrowUp: "UP", KeyW: "UP",
+      ArrowDown: "DOWN", KeyS: "DOWN",
+      ArrowLeft: "LEFT", KeyA: "LEFT",
+      ArrowRight: "RIGHT", KeyD: "RIGHT",
+      KeyZ: "A", KeyJ: "A", Enter: "A",
+      KeyX: "B", KeyK: "B", Backspace: "B", Escape: "B",
+      ShiftLeft: "SELECT", ShiftRight: "SELECT",
+      Space: "START", KeyP: "START",
+      KeyM: "MUSIC_CYCLE"
+    };
+
+    let dpadRepeatTimer = null;
     let dpadRepeatInterval = null;
-    let dpadRepeatKey = null;
 
     function stopDpadRepeat() {
-      if (dpadRepeatTimeout) { clearTimeout(dpadRepeatTimeout); dpadRepeatTimeout = null; }
+      if (dpadRepeatTimer) { clearTimeout(dpadRepeatTimer); dpadRepeatTimer = null; }
       if (dpadRepeatInterval) { clearInterval(dpadRepeatInterval); dpadRepeatInterval = null; }
-      dpadRepeatKey = null;
     }
 
-    function stepStationList(direction) {
-      if (state.currentScreen !== "station" || state.settingsOpen || state.exitModalOpen || state.resetModalOpen) {
-        stopDpadRepeat();
-        return;
-      }
-      if (state.stationMode === "memory") {
-        const list = getFilteredStationRoms();
-        if (list.length === 0) return;
-        state.stationIndex = direction === "UP"
-          ? (state.stationIndex - 1 + list.length) % list.length
-          : (state.stationIndex + 1) % list.length;
-        renderStationMemoryList();
-        playBlip();
-      } else if (state.stationMode === "store") {
-        const items = getFilteredStoreGames();
-        if (items.length === 0) return;
-        state.storeIndex = direction === "UP"
-          ? (state.storeIndex - 1 + items.length) % items.length
-          : (state.storeIndex + 1) % items.length;
-        renderStoreList();
-        playBlip();
-      } else if (state.stationMode === "different") {
-        const links = state.customLinks;
-        if (links.length === 0) return;
-        state.differentIndex = direction === "UP"
-          ? (state.differentIndex - 1 + links.length) % links.length
-          : (state.differentIndex + 1) % links.length;
-        renderDifferentLinksList();
-        playBlip();
-      }
-    }
+    function handleSingleStepKey(key) {
+      if (state.exitModalOpen || state.resetModalOpen || state.ipodBgPromptOpen) return;
 
-    function startDpadRepeat(direction) {
-      if (dpadRepeatKey === direction) return;
-      stopDpadRepeat();
-      dpadRepeatKey = direction;
-      dpadRepeatTimeout = setTimeout(() => {
-        dpadRepeatInterval = setInterval(() => {
-          if (!state.pressedKeys.has(direction) || state.currentScreen !== "station") {
-            stopDpadRepeat();
-            return;
-          }
-          stepStationList(direction);
-        }, 75);
-      }, 320);
-    }
-
-    function dispatchLocalKey(key, pressed) {
-      const mapP1 = {
-        UP: "ArrowUp", DOWN: "ArrowDown", LEFT: "ArrowLeft", RIGHT: "ArrowRight",
-        A: "x", B: "z", START: "Enter", SELECT: "Shift"
-      };
-      const k = mapP1[key];
-      if (k) window.dispatchEvent(new KeyboardEvent(pressed ? "keydown" : "keyup", { key: k }));
-    }
-
-    function pressVirtualKey(key) {
-      if (!state.powered) return;
-      state.pressedKeys.add(key);
-
-      if (state.resetModalOpen) {
-        if (key === "B") closeFactoryResetModal();
+      if (key === "MUSIC_CYCLE") {
+        cycleWiiBgmTrack(1);
         return;
       }
 
-      if (state.exitModalOpen) {
-        if (key === "A" || key === "START") confirmExitGame();
-        else if (key === "B") cancelExitGame();
+      if (state.ipodThemeModalOpen) {
+        if (key === "UP" || key === "LEFT") {
+          state.ipodThemeChoiceIndex = (state.ipodThemeChoiceIndex + 3) % 4;
+          updateIpodThemeModalHighlight();
+          playBlip();
+        } else if (key === "DOWN" || key === "RIGHT") {
+          state.ipodThemeChoiceIndex = (state.ipodThemeChoiceIndex + 1) % 4;
+          updateIpodThemeModalHighlight();
+          playBlip();
+        } else if (key === "A" || key === "START") {
+          const order = ["silver", "black", "u2", "cancel"];
+          applyIpodDeviceTheme(order[state.ipodThemeChoiceIndex] || "cancel");
+        } else if (key === "B" || key === "SELECT") {
+          closeIpodThemeModal();
+        }
         return;
-      }
-
-      if (state.pressedKeys.has("SELECT") && (key === "LEFT" || key === "RIGHT")) {
-        cycleWiiBgmTrack(key === "RIGHT" ? 1 : -1);
-        return;
-      }
-
-      if (state.currentScreen === "emu") {
-        dispatchLocalKey(key, true);
       }
 
       if (state.settingsOpen) {
         if (state.settingsBgmPanelOpen) {
-          if (state.wiiBgmTracks.length > 0) {
-            if (key === "UP") {
-              state.bgmListIndex = (state.bgmListIndex - 1 + state.wiiBgmTracks.length) % state.wiiBgmTracks.length;
-              renderWiiBgmList();
-              playBlip();
-              return;
-            }
-            if (key === "DOWN") {
-              state.bgmListIndex = (state.bgmListIndex + 1) % state.wiiBgmTracks.length;
-              renderWiiBgmList();
-              playBlip();
-              return;
-            }
-            if (key === "A" || key === "START") {
+          const maxBgm = Math.max(0, state.wiiBgmTracks.length - 1);
+          if (key === "UP") {
+            state.bgmListIndex = Math.max(0, state.bgmListIndex - 1);
+            renderWiiBgmList();
+            playBlip();
+          } else if (key === "DOWN") {
+            state.bgmListIndex = Math.min(maxBgm, state.bgmListIndex + 1);
+            renderWiiBgmList();
+            playBlip();
+          } else if (key === "A" || key === "START") {
+            if (state.wiiBgmTracks[state.bgmListIndex]) {
               state.wiiBgmActiveIndex = state.bgmListIndex;
+              state.wiiBgmOff = false;
               saveUserSettings();
               syncSettingsUI();
               renderWiiBgmList();
               syncWiiBackgroundMusic();
               playConfirm();
-              return;
+            } else {
+              triggerBgmUpload();
             }
+          } else if (key === "B" || key === "SELECT") {
+            closeBackgroundMusicPanel();
           }
-          if (key === "B") closeBackgroundMusicPanel();
           return;
         }
 
@@ -4023,17 +5399,92 @@
           playBlip();
         } else if (key === "A" || key === "START") {
           activateSettingsOption(state.settingsIndex);
-        } else if (key === "B") {
+        } else if (key === "B" || key === "SELECT") {
           closeSettingsScreen();
         }
         return;
       }
 
-      if (state.booting) return;
+      if (state.currentScreen === "ipod") {
+        if (key === "MENU_LONG_DELETE") {
+          const t = getTrackForLongPressDelete();
+          if (t) promptDeleteIpodTrack(t);
+          return;
+        }
+        if (state.ipodSubView === "menu") {
+          const total = IPOD_ROOT_MENU_META.length;
+          if (key === "UP" || key === "LEFT") {
+            state.ipodMenuIndex = (state.ipodMenuIndex - 1 + total) % total;
+            updateIpodRootMenuUI();
+            playWheelTick();
+          } else if (key === "DOWN" || key === "RIGHT") {
+            state.ipodMenuIndex = (state.ipodMenuIndex + 1) % total;
+            updateIpodRootMenuUI();
+            playWheelTick();
+          } else if (key === "A" || key === "START") {
+            ipodSelectAction();
+          } else if (key === "B" || key === "SELECT") {
+            exitIpodToStation();
+          }
+        } else if (state.ipodSubView === "library") {
+          const vis = getVisibleIpodTracks();
+          if (key === "UP") {
+            if (vis.length > 0) {
+              state.ipodListIndex = (state.ipodListIndex - 1 + vis.length) % vis.length;
+              renderIpodPlaylist();
+              playWheelTick();
+            }
+          } else if (key === "DOWN") {
+            if (vis.length > 0) {
+              state.ipodListIndex = (state.ipodListIndex + 1) % vis.length;
+              renderIpodPlaylist();
+              playWheelTick();
+            }
+          } else if (key === "LEFT") {
+            ipodPrevTrack();
+          } else if (key === "RIGHT") {
+            ipodNextTrack();
+          } else if (key === "A" || key === "START") {
+            ipodSelectAction();
+          } else if (key === "B") {
+            setIpodSubView("menu");
+            playBlip();
+          }
+        } else if (state.ipodSubView === "player") {
+          if (key === "UP") {
+            adjustIpodVolumeByDelta(0.06);
+            playWheelTick();
+          } else if (key === "DOWN") {
+            adjustIpodVolumeByDelta(-0.06);
+            playWheelTick();
+          } else if (key === "LEFT") {
+            ipodPrevTrack();
+          } else if (key === "RIGHT") {
+            ipodNextTrack();
+          } else if (key === "A" || key === "START") {
+            toggleIpodPlayPause();
+          } else if (key === "B") {
+            setIpodSubView("menu");
+            playBlip();
+          }
+        } else if (state.ipodSubView === "add") {
+          if (key === "A" || key === "START") {
+            triggerIpodMusicPicker();
+          } else if (key === "B" || key === "SELECT") {
+            setIpodSubView("menu");
+            playBlip();
+          }
+        }
+        return;
+      }
 
       if (state.currentScreen === "menu") {
+        if (state.pressedKeys.has("SELECT") && (key === "LEFT" || key === "RIGHT")) {
+          cycleWiiBgmTrack(key === "RIGHT" ? 1 : -1);
+          return;
+        }
         if (key === "UP") {
-          state.menuIndex = (state.menuIndex + MENU_COUNT - 1) % MENU_COUNT;
+          state.menuIndex = (state.menuIndex - 1 + MENU_COUNT) % MENU_COUNT;
           updateMenuHighlight();
           playBlip();
         } else if (key === "DOWN") {
@@ -4043,172 +5494,219 @@
         } else if (key === "A" || key === "START") {
           launchSelectedCartridge();
         }
-      } else if (state.currentScreen === "station") {
+        return;
+      }
+
+      if (state.currentScreen === "station") {
         if (state.stationMode === "carousel") {
-          if (key === "LEFT") stepConsoleCarousel(-1);
-          else if (key === "RIGHT") stepConsoleCarousel(1);
+          if (key === "LEFT" || key === "UP") stepConsoleCarousel(-1);
+          else if (key === "RIGHT" || key === "DOWN") stepConsoleCarousel(1);
           else if (key === "A" || key === "START") {
             playConfirm();
             openConsoleHub(state.stationSystem);
-          } else if (key === "B") exitCurrentGame();
-        } else if (state.stationMode === "hub") {
-          if (key === "UP") {
-            state.hubIndex = (state.hubIndex + 2) % 3;
+          } else if (key === "B" || key === "SELECT") exitCurrentGame();
+          return;
+        }
+
+        if (state.stationMode === "hub") {
+          if (key === "UP" || key === "LEFT") {
+            state.hubIndex = (state.hubIndex - 1 + 3) % 3;
             updateHubHighlight();
             playBlip();
-          } else if (key === "DOWN") {
+          } else if (key === "DOWN" || key === "RIGHT") {
             state.hubIndex = (state.hubIndex + 1) % 3;
             updateHubHighlight();
             playBlip();
           } else if (key === "A" || key === "START") {
             playConfirm();
             selectHubOption(state.hubIndex);
-          } else if (key === "B") backToConsoleCarousel();
-        } else if (state.stationMode === "memory") {
-          const list = getFilteredStationRoms();
-          if (key === "UP" || key === "DOWN") {
-            stepStationList(key);
-            startDpadRepeat(key);
-          } else if ((key === "A" || key === "START") && list[state.stationIndex]) {
-            playConfirm();
-            startRealEmulator(list[state.stationIndex]);
-          } else if (key === "B") backToConsoleHub();
-        } else if (state.stationMode === "store") {
-          const items = getFilteredStoreGames();
-          if (key === "UP" || key === "DOWN") {
-            stepStationList(key);
-            startDpadRepeat(key);
-          } else if ((key === "A" || key === "START") && items[state.storeIndex]) {
-            downloadSingleNeoGeoRom(items[state.storeIndex]);
-          } else if (key === "B") backToConsoleHub();
-        } else if (state.stationMode === "different") {
-          if (key === "UP" || key === "DOWN") {
-            stepStationList(key);
-            startDpadRepeat(key);
-          } else if ((key === "A" || key === "START") && state.customLinks[state.differentIndex]) {
-            launchEmbeddedPlayLink(state.customLinks[state.differentIndex]);
-          } else if (key === "B") backToConsoleHub();
+          } else if (key === "B" || key === "SELECT") {
+            backToConsoleCarousel();
+          }
+          return;
         }
-      } else if (state.currentScreen === "ipod") {
-        if (state.ipodSubView === "add") {
-          if (key === "A" || key === "START") triggerIpodMusicPicker();
-          else if (key === "B") exitIpodToStation();
-        } else if (state.ipodSubView === "library") {
+
+        if (state.stationMode === "different") {
+          const totalLinks = state.customLinks.length;
           if (key === "UP") {
-            state.ipodListIndex = (state.ipodListIndex - 1 + state.ipodTracks.length) % state.ipodTracks.length;
-            renderIpodPlaylist();
+            state.differentIndex = (state.differentIndex - 1 + totalLinks) % totalLinks;
+            renderDifferentLinksList();
             playBlip();
           } else if (key === "DOWN") {
-            state.ipodListIndex = (state.ipodListIndex + 1) % state.ipodTracks.length;
-            renderIpodPlaylist();
+            state.differentIndex = (state.differentIndex + 1) % totalLinks;
+            renderDifferentLinksList();
             playBlip();
           } else if (key === "A" || key === "START") {
-            playIpodTrackAtIndex(state.ipodListIndex);
-          } else if (key === "B") {
-            exitIpodToStation();
+            const target = state.customLinks[state.differentIndex];
+            if (target) launchEmbeddedPlayLink(target);
+          } else if (key === "B" || key === "SELECT") {
+            backToConsoleHub();
           }
-        } else if (state.ipodSubView === "player") {
-          if (key === "RIGHT") ipodNextTrack();
-          else if (key === "LEFT") ipodPrevTrack();
-          else if (key === "UP") adjustIpodVolumeByDelta(0.1);
-          else if (key === "DOWN") adjustIpodVolumeByDelta(-0.1);
-          else if (key === "A" || key === "START") ipodHandlePlayButtonClick();
-          else if (key === "B") ipodBackToPlaylist();
-        }
-      } else if (state.currentScreen === "invaders") {
-        if (inv.gameOver) {
-          if (key === "A" || key === "START") startSpaceInvaders();
-          if (key === "SELECT" || key === "B") requestExitGame();
           return;
         }
-        if (key === "A" || key === "B") invadersFire();
-        if (key === "START") { inv.paused = !inv.paused; playBlip(); }
-        if (key === "SELECT") requestExitGame();
-      } else if (state.currentScreen === "snake") {
-        if (snake.gameOver) {
-          if (key === "A" || key === "START") startSnakeGame();
-          if (key === "SELECT" || key === "B") requestExitGame();
+
+        if (state.stationMode === "store") {
+          const storeList = getFilteredStoreGames();
+          if (key === "UP") {
+            if (storeList.length > 0) {
+              state.storeIndex = (state.storeIndex - 1 + storeList.length) % storeList.length;
+              renderStoreList();
+              playBlip();
+            }
+          } else if (key === "DOWN") {
+            if (storeList.length > 0) {
+              state.storeIndex = (state.storeIndex + 1) % storeList.length;
+              renderStoreList();
+              playBlip();
+            }
+          } else if (key === "A" || key === "START") {
+            const chosen = storeList[state.storeIndex];
+            if (chosen) downloadSingleNeoGeoRom(chosen);
+          } else if (key === "B" || key === "SELECT") {
+            backToConsoleHub();
+          }
           return;
         }
-        if (key === "UP") { setSnakeDirection(0, -1); playBlip(); }
-        if (key === "DOWN") { setSnakeDirection(0, 1); playBlip(); }
-        if (key === "LEFT") { setSnakeDirection(-1, 0); playBlip(); }
-        if (key === "RIGHT") { setSnakeDirection(1, 0); playBlip(); }
-        if (key === "START") { snake.paused = !snake.paused; playBlip(); }
-        if (key === "SELECT") requestExitGame();
+
+        const list = getFilteredStationRoms();
+        if (key === "UP") {
+          if (list.length > 0) {
+            state.stationIndex = (state.stationIndex - 1 + list.length) % list.length;
+            renderStationMemoryList();
+            playBlip();
+          }
+        } else if (key === "DOWN") {
+          if (list.length > 0) {
+            state.stationIndex = (state.stationIndex + 1) % list.length;
+            renderStationMemoryList();
+            playBlip();
+          }
+        } else if (key === "A" || key === "START") {
+          if (list.length > 0) startRealEmulator(list[state.stationIndex]);
+          else triggerRomPicker();
+        } else if (key === "B" || key === "SELECT") {
+          backToConsoleHub();
+        }
+        return;
+      }
+
+      if (state.currentScreen === "invaders") {
+        if (key === "START") {
+          inv.paused = !inv.paused;
+          playBlip();
+        } else if (key === "A" && inv.gameOver) {
+          playConfirm();
+          initInvadersWave(true);
+        } else if (key === "SELECT") {
+          exitCurrentGame();
+        }
+        return;
+      }
+
+      if (state.currentScreen === "snake") {
+        if (key === "UP") setSnakeDirection(0, -1);
+        else if (key === "DOWN") setSnakeDirection(0, 1);
+        else if (key === "LEFT") setSnakeDirection(-1, 0);
+        else if (key === "RIGHT") setSnakeDirection(1, 0);
+        else if (key === "START") {
+          snake.paused = !snake.paused;
+          playBlip();
+        } else if (key === "A" && snake.gameOver) {
+          playConfirm();
+          initSnakeGame();
+        } else if (key === "SELECT") {
+          exitCurrentGame();
+        }
       }
     }
 
-    function releaseVirtualKey(key) {
+    function onVirtualKeyDown(key) {
+      if (!state.powered || state.booting) return;
+      ensureAudio();
+
+      if (state.currentScreen === "ipod" && key === "B") {
+        startMenuLongPressIfSong();
+      }
+
+      state.pressedKeys.add(key);
+      const btn = document.querySelector(`[data-key="${key}"]`);
+      if (btn) btn.classList.add("pressed");
+
+      handleSingleStepKey(key);
+
+      if (key === "UP" || key === "DOWN" || key === "LEFT" || key === "RIGHT") {
+        stopDpadRepeat();
+        dpadRepeatTimer = setTimeout(() => {
+          dpadRepeatInterval = setInterval(() => {
+            if (!state.pressedKeys.has(key) || !state.powered || state.booting) {
+              stopDpadRepeat();
+              return;
+            }
+            if (state.currentScreen === "invaders" || state.currentScreen === "snake") return;
+            handleSingleStepKey(key);
+          }, 95);
+        }, 280);
+      }
+    }
+
+    function onVirtualKeyUp(key) {
+      if (state.currentScreen === "ipod" && key === "B") {
+        cancelMenuLongPress();
+        menuLongPressFired = false;
+      }
       state.pressedKeys.delete(key);
-      if (key === dpadRepeatKey) stopDpadRepeat();
-      if (state.currentScreen === "emu") dispatchLocalKey(key, false);
+      const btn = document.querySelector(`[data-key="${key}"]`);
+      if (btn) btn.classList.remove("pressed");
+      if (key === "UP" || key === "DOWN" || key === "LEFT" || key === "RIGHT") {
+        stopDpadRepeat();
+      }
     }
 
     document.querySelectorAll("[data-key]").forEach(btn => {
       const key = btn.getAttribute("data-key");
-      const onDown = (e) => { e.preventDefault(); btn.classList.add("pressed"); pressVirtualKey(key); };
-      const onUp = (e) => { e.preventDefault(); btn.classList.remove("pressed"); releaseVirtualKey(key); };
-      btn.addEventListener("touchstart", onDown, { passive: false });
-      btn.addEventListener("touchend", onUp, { passive: false });
-      btn.addEventListener("touchcancel", onUp, { passive: false });
-      btn.addEventListener("mousedown", onDown);
-      btn.addEventListener("mouseup", onUp);
-      btn.addEventListener("mouseleave", onUp);
+      btn.addEventListener("pointerdown", e => { e.preventDefault(); onVirtualKeyDown(key); });
+      btn.addEventListener("pointerup", e => { e.preventDefault(); onVirtualKeyUp(key); });
+      btn.addEventListener("pointerleave", () => onVirtualKeyUp(key));
+      btn.addEventListener("pointercancel", () => onVirtualKeyUp(key));
     });
 
-    const PHYSICAL_KEY_MAP = {
-      ArrowUp: "UP", w: "UP", W: "UP",
-      ArrowDown: "DOWN", s: "DOWN", S: "DOWN",
-      ArrowLeft: "LEFT", a: "LEFT", A: "LEFT",
-      ArrowRight: "RIGHT", d: "RIGHT", D: "RIGHT",
-      x: "A", X: "A", k: "A",
-      z: "B", Z: "B", j: "B",
-      Enter: "START",
-      Shift: "SELECT"
-    };
+    window.addEventListener("keydown", e => {
+      const activeTag = document.activeElement ? document.activeElement.tagName : "";
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+      const mapped = KEY_MAP[e.code] || KEY_MAP[e.key];
+      if (!mapped) return;
+      e.preventDefault();
+      if (!e.repeat) onVirtualKeyDown(mapped);
+    }, { passive: false });
 
-    window.addEventListener("keydown", (e) => {
-      if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) {
-        return;
-      }
-      if (state.powered && !state.booting && (e.key === "m" || e.key === "M")) {
-        e.preventDefault();
-        cycleWiiBgmTrack(1);
-        return;
-      }
-      const mapped = PHYSICAL_KEY_MAP[e.key];
-      if (mapped && !e.repeat) pressVirtualKey(mapped);
-    });
-
-    window.addEventListener("keyup", (e) => {
-      const mapped = PHYSICAL_KEY_MAP[e.key];
-      if (mapped) releaseVirtualKey(mapped);
-    });
+    window.addEventListener("keyup", e => {
+      const mapped = KEY_MAP[e.code] || KEY_MAP[e.key];
+      if (!mapped) return;
+      e.preventDefault();
+      onVirtualKeyUp(mapped);
+    }, { passive: false });
 
     window.addEventListener("blur", () => {
-      stopDpadRepeat();
       state.pressedKeys.clear();
+      stopDpadRepeat();
+      cancelMenuLongPress();
+      menuLongPressFired = false;
+      document.querySelectorAll("[data-key].pressed").forEach(el => el.classList.remove("pressed"));
     });
 
-    document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement && state.currentScreen !== "emu") {
-        document.getElementById("lcd-container").classList.remove("game-fullscreen");
-      }
-    });
-
-    window.onload = async function () {
+    /* ==================== ARRANQUE INICIAL ==================== */
+    (async function init() {
+      mountLcd();
       loadUserSettings();
       loadCustomLinks();
-      mountLcd();
-      syncSettingsUI();
+      loadIpodPlaylists();
       state.loadedRoms = await loadRomsFromDb();
       state.neogeoBiosBuffer = await loadNeogeoBiosFromDb();
       state.wiiBgmTracks = (await loadTracksFromStore(WII_BGM_STORE, false)).slice(0, MAX_WII_BGM_TRACKS);
       state.ipodTracks = await loadTracksFromStore(IPOD_STORE, true);
-      updateIpodBadgeCount();
-      refreshStorageMeterUI();
-    };
+      syncSettingsUI();
+      switchScreen("off");
+    })();
   </script>
 </body>
 </html>
